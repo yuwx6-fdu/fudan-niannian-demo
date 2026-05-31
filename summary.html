@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>复旦念念 v1 — 关键结论摘要</title>
+<style>
+  :root{
+    --bg:#fafaf7; --ink:#1a1a1a; --muted:#6b6b6b;
+    --line:#e6e3dc; --line-strong:#d3cfc4;
+    --accent:#c75a3c; --accent-soft:#fbeee8;
+    --green:#3a7d44; --green-soft:#e8f3ea;
+    --amber:#b8860b; --amber-soft:#faf2dc;
+    --red:#a83232; --red-soft:#f7e3e3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:48px 24px;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.7}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-size:28px;margin:0 0 4px;letter-spacing:-0.5px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:36px;border-bottom:1px solid var(--line);padding-bottom:24px}
+  h2{font-size:20px;margin:48px 0 16px;padding-left:12px;border-left:4px solid var(--accent)}
+  h3{font-size:16px;margin:24px 0 8px;color:#2a2a2a}
+  table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f3f0e8;font-weight:600;color:#3a3a3a;font-size:13px}
+  td:first-child{font-weight:600;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+  .pill.green{background:var(--green-soft);color:var(--green)}
+  .pill.amber{background:var(--amber-soft);color:var(--amber)}
+  .pill.red{background:var(--red-soft);color:var(--red)}
+  .pill.gray{background:#eeeae0;color:var(--muted)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}
+  .card.accent{border-left:4px solid var(--accent);background:var(--accent-soft)}
+  .card.green{border-left:4px solid var(--green);background:var(--green-soft)}
+  .card.amber{border-left:4px solid var(--amber);background:var(--amber-soft)}
+  .finding{display:grid;grid-template-columns:32px 1fr;gap:12px;margin:18px 0}
+  .finding .num{font-weight:700;color:var(--accent);font-size:16px;padding-top:2px}
+  .finding .title{font-weight:600;font-size:15px;margin-bottom:4px}
+  .finding .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .finding .body{font-size:14px;color:#2a2a2a}
+  .kvgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+  .kv{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+  .kv .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .kv .v{font-weight:600;font-size:14px}
+  ul{padding-left:22px;margin:8px 0}
+  li{margin:4px 0}
+  .footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+  .strike{color:var(--muted);text-decoration:line-through}
+  code{background:#f3f0e8;padding:1px 6px;border-radius:3px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>复旦念念 v1 — 关键结论摘要</h1>
+<div class="sub">
+  暑期内测窗口（2026.7）· 基于 4 篇调研合成 + 8 项跨源发现 · 起草于 2026-05-29
+</div>
+
+<h2>一、v1 关键决策（已敲定）</h2>
+<table>
+  <thead><tr><th>决策项</th><th>结论</th><th>核心理由</th></tr></thead>
+  <tbody>
+    <tr><td>身份验证</td><td>仅复旦邮箱 + 手机号绑定</td><td>UIS 时间窗不允许；fudan 邮箱学号唯一绑定，冒名风险可控</td></tr>
+    <tr><td>前端形态</td><td>H5（不做小程序）</td><td>个人主体无法过 dating 类小程序审核；公众号订阅作为消息通道补位</td></tr>
+    <tr><td>AI 提供方</td><td>DeepSeek 官方 API</td><td>公司代理仅供研发；DeepSeek 中文情感对话强于 Gemini 2.5 Flash</td></tr>
+    <tr><td>商业化</td><td>v1 不接付费</td><td>先验证核心假设，避免污染留存数据</td></tr>
+    <tr><td>跨校</td><td>仅复旦本部</td><td>集中验证单点密度，跨校延后 v2</td></tr>
+    <tr><td>目标用户</td><td>本硕博，研究生为种子</td><td>暑期留校 + 被现有平台忽视的强需求 segment</td></tr>
+  </tbody>
+</table>
+
+<h2>二、八项跨源发现</h2>
+<p style="font-size:13px;color:var(--muted);margin-bottom:8px">
+  按 <b>跨源支持度 × 对 v1 影响</b> 排序。每项标注置信度。
+</p>
+
+<div class="finding">
+  <div class="num">01</div>
+  <div>
+    <div class="title">「慢匹配 + 仪式感揭晓」是 2025-2026 校园 dating 的范式收敛点</div>
+    <div class="meta">置信度：<span class="pill green">高</span> · 跨源 5 个产品、3 个国家</div>
+    <div class="body">TPDate 周四 21:00、Date Drop 周二晚 9 点、Ditto 周三、SJTU Date 周二、NEU Date 周三 — 同一打法。Date Drop 约会转化率 = Tinder 的 10 倍，TPDate 单轮 27.7% 匹配率。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">02</div>
+  <div>
+    <div class="title">复旦研究生 / 博士是被所有平台忽视的高需求 segment</div>
+    <div class="meta">置信度：<span class="pill amber">中等</span> · 单源主证 + 量级数据，缺访谈</div>
+    <div class="body">复旦研究生 ~1.5 万 > 本科生 ~1.4 万；MatchUs 硕博专场频率低；TPDate 北大未细分。社交圈固化 + 暑期留校 = v1 种子优先。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">03</div>
+  <div>
+    <div class="title">「AI 替你聊天」触发信任崩塌，「AI 辅助你聊天」被广泛接受</div>
+    <div class="meta">置信度：<span class="pill green">高</span> · 多源 + 失败案例 + 头部共识</div>
+    <div class="body">Teaser AI 自承"狗说成孩子"；YourMove 自动回复"见面后人设崩塌"；对比 Rizz 1300 万下载、Date Drop 解释式匹配 — 辅助型 AI 反而扩张。Elys 创始人 Tristan：「交互的两端必须有一端是人类」。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">04</div>
+  <div>
+    <div class="title">批次匹配的「未匹配体验」是行业普遍未解决的痛点</div>
+    <div class="meta">置信度：<span class="pill green">高</span> · 3 源 + 量化数据</div>
+    <div class="body">复旦渠道"等 2 周→不合适→再等"路径过长；TPDate 单轮 3.6 人中 1 人成功（72% 落选）；海外调研明确"匹配失败无安抚"为陷阱。<b>这是无人解决的差异化机会</b>。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">05</div>
+  <div>
+    <div class="title">校园邮箱验证是冷启动信任基石</div>
+    <div class="meta">置信度：<span class="pill green">极高</span> · 5 个产品共识</div>
+    <div class="body">TPDate / Date Drop / SJTU Date / Ditto / 旦挞 — 全部走校内邮箱。TPDate 在小池子（清北协和）跑到 10500+ 人次，证明"小池子高密度"模型可行。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">06</div>
+  <div>
+    <div class="title">AI 解释「为什么推荐这个人」显著提升匹配可信度</div>
+    <div class="meta">置信度：<span class="pill green">高</span></div>
+    <div class="body">TPDate / Date Drop / Elys / Ditto 都做了"匹配理由"。共同特征：留存意愿与解释质量正相关。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">07</div>
+  <div>
+    <div class="title">订阅制与「帮用户脱单」利益错位是 dating 商业模式的根本矛盾</div>
+    <div class="meta">置信度：<span class="pill green">高</span> · 财务数据 + 行业共识</div>
+    <div class="body">Bumble 2025 Q3 "AI 减少互动量" 策略导致付费用户 -11%、收入 -5%；Keeper $5000/匹配是极端反向解。<b>v1 不收费的决策被这条 finding 反向支持</b>。</div>
+  </div>
+</div>
+
+<div class="finding">
+  <div class="num">08</div>
+  <div>
+    <div class="title">跨校扩展是诱惑也是陷阱</div>
+    <div class="meta">置信度：<span class="pill amber">中等</span> · 主要负面信号</div>
+    <div class="body">MatchUs 跨 106+ 高校但复旦只占 5% 注册 — 跨校稀释了校内密度；Date Drop 从斯坦福扩到 10 校"扩展挑战"。<b>不做跨校的决策被这条支持</b>。</div>
+  </div>
+</div>
+
+<h2>三、v1 P0 功能清单</h2>
+<div class="kvgrid">
+  <div class="kv"><div class="k">P0.1 身份验证</div><div class="v">复旦邮箱 + 手机号 + 风控</div></div>
+  <div class="kv"><div class="k">P0.2 AI 人格识别</div><div class="v">ECXP 四维 · 选择题 + 自定义</div></div>
+  <div class="kv"><div class="k">P0.3 推荐匹配</div><div class="v">周四 21:00 揭晓 · 1-3 人 · AI 解释</div></div>
+  <div class="kv"><div class="k">P0.4 破冰跳转</div><div class="v">3 个 AI 话题 · 跳转外部 IM</div></div>
+  <div class="kv"><div class="k">P0.5 隐私与风控</div><div class="v">匹配前不互见 · 拒绝不通知</div></div>
+  <div class="kv"><div class="k">P0.6 公众号通道</div><div class="v">订阅号 · 揭晓推送 · 弥补 H5 无 push</div></div>
+</div>
+
+<h2>四、关键指标目标</h2>
+<table>
+  <thead><tr><th>类型</th><th>指标</th><th>目标</th><th>对标</th></tr></thead>
+  <tbody>
+    <tr><td>Leading</td><td>注册→对话完成率</td><td>≥ 60%</td><td>—</td></tr>
+    <tr><td>Leading</td><td>周匹配率</td><td>≥ 25%</td><td>TPDate 27.7%</td></tr>
+    <tr><td>Leading</td><td>匹配后联系转化</td><td>≥ 40%</td><td>Ditto 20%（含线下）</td></tr>
+    <tr><td>Leading</td><td>单轮 LLM 响应 P95</td><td>≤ 8 秒</td><td>—</td></tr>
+    <tr><td>Lagging</td><td>留存意愿</td><td>≥ 168 份</td><td>TPDate 单轮 168</td></tr>
+    <tr><td>Lagging</td><td>线下见面转化</td><td>≥ 19 对</td><td>TPDate 单轮 19</td></tr>
+  </tbody>
+</table>
+<div class="card amber" style="margin-top:14px">
+  <b>假设破灭信号（看到要暂停 v1，不要硬上）</b><br>
+  · AI 对话完成率 &lt; 30% → 选择题机制不被接受<br>
+  · 匹配后联系转化 &lt; 15% → 推荐质量不达标，算法返工<br>
+  · 留存意愿 &lt; 50 份 → 产品形态有根本问题
+</div>
+
+<h2>五、Timeline（W0-W12）</h2>
+<table>
+  <thead><tr><th>周</th><th>日期</th><th>关键里程碑</th></tr></thead>
+  <tbody>
+    <tr><td>W0</td><td>2026-05-29</td><td>★ PRD 定稿（4 阻塞项已关闭）</td></tr>
+    <tr><td>W1</td><td>06-05</td><td>邮箱+手机号验证联调；公众号注册；DeepSeek 接入</td></tr>
+    <tr><td>W2</td><td>06-12</td><td>AI 人格识别切到 DeepSeek，稳定性观察起点</td></tr>
+    <tr><td>W3</td><td>06-19</td><td>推荐匹配 + 破冰联调；微信内分享路径验证</td></tr>
+    <tr><td>W4</td><td>06-26</td><td>隐私风控 + 公众号推送；50 人种子灰度</td></tr>
+    <tr><td>W5</td><td>07-03</td><td>P1 功能（人格卡片 / 趣味测试）</td></tr>
+    <tr><td>W6</td><td>07-10</td><td>★ 内测正式开放，500-1000 人</td></tr>
+    <tr><td>W7-W10</td><td>07-17 ~ 08-07</td><td>四轮匹配，每周四 21:00 揭晓</td></tr>
+    <tr><td>W11</td><td>08-14</td><td>内测结束，发放问卷</td></tr>
+    <tr><td>W12</td><td>08-21</td><td>内测复盘 + v2 立项</td></tr>
+  </tbody>
+</table>
+
+<h2>六、强烈建议追加（来自合成）</h2>
+
+<div class="card accent">
+  <h3 style="margin-top:0">R1 · 追加 P1.5：未匹配用户安抚机制</h3>
+  <p style="margin:6px 0">发现 #4 显示 72% 落选率 + 无人解决 = 显著差异化机会。</p>
+  <ul>
+    <li>未匹配用户收到 AI 生成的「本周推荐池分析 + 下周改进建议」</li>
+    <li>用户主观感受从「被拒」变为「系统在为我工作」</li>
+    <li>验收：未匹配用户次周参与率 ≥ 60%</li>
+  </ul>
+</div>
+
+<div class="card accent">
+  <h3 style="margin-top:0">R2 · W0-W2 期间做 5-8 个研究生 1:1 访谈</h3>
+  <p style="margin:6px 0">研究生 segment 当前判断仅依赖单源桌面研究，缺访谈。</p>
+  <ul>
+    <li>验证暑期社交需求强度</li>
+    <li>验证对 AI 推荐的接受度</li>
+    <li>验证对仪式感（周四揭晓）的反应</li>
+    <li>输出可作为 PRD v1.1 修订依据</li>
+  </ul>
+</div>
+
+<div class="card accent">
+  <h3 style="margin-top:0">R3 · 复旦专属趣味测试作为冷启动钩子</h3>
+  <p style="margin:6px 0">TPDate 的「测测你像哪个清北角色」达 10500+ 人次参与。</p>
+  <ul>
+    <li>「测测你像哪个复旦学院」/「测测你的恋爱人格属于哪个食堂」</li>
+    <li>无需注册即可玩，结尾引导到完整人格识别 + 邮箱注册</li>
+    <li>可独立投放复旦微生活、五角场情报站</li>
+  </ul>
+</div>
+
+<h2>七、研究空白（v1 上线前应优先补齐）</h2>
+<table>
+  <thead><tr><th>问题</th><th>方法</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>研究生真实社交频率与渠道</td><td>5-8 个 1:1 访谈</td><td>P0.2 / P0.3 设计</td></tr>
+    <tr><td>AI 推荐 vs 自主浏览偏好</td><td>意愿问卷或 A/B</td><td>P0.3 体验路径</td></tr>
+    <tr><td>fudan.edu.cn 已毕业有效期</td><td>学校信息办</td><td>P0.1 兜底</td></tr>
+    <tr><td>女性用户安全顾虑层级</td><td>女性专项访谈</td><td>P0.5 设计</td></tr>
+    <tr><td>暑期留校研究生数量</td><td>研究生院数据</td><td>v1 内测目标人数</td></tr>
+  </tbody>
+</table>
+
+<h2>八、与已有 PRD 文档的关系</h2>
+<table>
+  <thead><tr><th>文档</th><th>角色</th><th>受众</th></tr></thead>
+  <tbody>
+    <tr><td>复旦念念 v1 PRD.md</td><td>产品视角 · goals / scope / metrics</td><td>产品 / 运营 / 上下游</td></tr>
+    <tr><td>SoulSync Dating App PRD.md</td><td>技术视角 · 题库 / 算法 / DB / Prompt</td><td>工程 / AI 实现</td></tr>
+    <tr><td>本摘要 .html</td><td>对外同步用 · 一页结论</td><td>外部沟通 / 决策汇报</td></tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  复旦念念 · v1 内测窗口 2026.7 · 本摘要为决策汇报版，详细实现见 PRD 主文档
+</div>
+
+</div>
+</body>
+</html>

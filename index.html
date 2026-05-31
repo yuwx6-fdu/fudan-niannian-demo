@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>复旦念念 - 校园AI交友</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+  --fw-normal: 400; --fw-medium: 500; --fw-semibold: 600;
+  --bg-page: #fefefe; --bg-subtle: #f8f7f5; --bg-muted: #f0efec; --bg-card: #ffffff;
+  --text-primary: #1f1d1b; --text-secondary: #5c5851; --text-tertiary: #908a7f; --text-placeholder: #b5b0a8;
+  --accent: #e8605c; --accent-hover: #d44e4a; --accent-light: #fdf0ef;
+  --purple: #7c6dcd; --purple-light: #f3f0ff;
+  --teal: #3ba89e; --teal-light: #eef9f7;
+  --amber: #d4930d; --amber-light: #fef8eb;
+  --border-default: rgba(0,0,0,0.07); --border-strong: rgba(0,0,0,0.12);
+  --shadow-sm: 0 0 0 1px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
+  --shadow-md: 0 0 0 1px rgba(0,0,0,0.04), 0 2px 6px rgba(0,0,0,0.03), 0 8px 20px rgba(0,0,0,0.04);
+  --shadow-lg: 0 0 0 1px rgba(0,0,0,0.04), 0 4px 10px rgba(0,0,0,0.04), 0 20px 40px rgba(0,0,0,0.06);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+html, body { font-family: var(--font-sans); background: #e8e6e1; }
+body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 40px 0 80px; }
+
+.phone-frame {
+  width: 375px; height: 812px; background: var(--bg-page); border-radius: 40px;
+  overflow: hidden; position: relative; flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+}
+.phone-frame::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 24px; background: #000; border-radius: 0 0 14px 14px; z-index: 9999;
+}
+
+/* Pages */
+.page-view { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--bg-page); overflow: hidden; }
+.page-view.active { display: flex; }
+.page-content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.page-content::-webkit-scrollbar { display: none; }
+
+/* Status bar */
+.status-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px 8px; font-size: 12px; font-weight: var(--fw-semibold); color: var(--text-primary); flex-shrink: 0; }
+
+/* Tab bar */
+.tab-bar {
+  display: flex; justify-content: space-around; align-items: center; padding: 6px 0 20px;
+  background: var(--bg-card); border-top: 1px solid var(--border-default); flex-shrink: 0;
+  height: 52px;
+}
+.tab-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; color: var(--text-tertiary); font-weight: var(--fw-medium);
+  cursor: pointer; padding: 2px 8px;
+}
+.tab-item.active { color: var(--accent); }
+.tab-item .tab-icon { font-size: 16px; line-height: 1; }
+
+/* Common */
+.page-title { font-size: 26px; font-weight: var(--fw-semibold); letter-spacing: -0.8px; line-height: 1.15; color: var(--text-primary); }
+.page-subtitle { font-size: 14px; color: var(--text-tertiary); margin-top: 4px; letter-spacing: -0.2px; }
+.section-label { font-size: 11px; font-weight: var(--fw-semibold); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.6px; padding: 0 24px; margin-bottom: 10px; }
+.badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: var(--fw-medium); }
+.badge-accent { background: var(--accent-light); color: var(--accent); }
+.badge-purple { background: var(--purple-light); color: var(--purple); }
+.badge-teal { background: var(--teal-light); color: var(--teal); }
+
+/* Buttons */
+.btn-primary {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 14px; background: var(--accent); color: #fff;
+  font-size: 15px; font-weight: var(--fw-medium); border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-family: var(--font-sans); transition: opacity 0.2s;
+}
+.btn-primary:active { opacity: 0.85; }
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 14px; background: var(--bg-page); color: var(--text-primary);
+  font-size: 15px; font-weight: var(--fw-medium); border-radius: var(--radius-md);
+  border: 1px solid var(--border-default); cursor: pointer; font-family: var(--font-sans);
+}
+.btn-ghost { background: none; border: none; color: var(--text-tertiary); font-size: 13px; font-weight: var(--fw-medium); cursor: pointer; padding: 10px; font-family: var(--font-sans); }
+
+/* Cards */
+.card { background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+
+/* Tags */
+.tag { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: var(--fw-medium); background: var(--bg-subtle); color: var(--text-secondary); margin: 0 6px 6px 0; cursor: pointer; }
+.tag.active { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(232,96,92,0.2); }
+.tag-purple { background: var(--purple-light); color: var(--purple); }
+.tag-teal { background: var(--teal-light); color: var(--teal); }
+
+/* Form */
+.input-field {
+  width: 100%; height: 44px; padding: 0 14px;
+  background: var(--bg-subtle); border-radius: var(--radius-md);
+  font-size: 14px; color: var(--text-primary); border: 1px solid transparent;
+  outline: none; font-family: var(--font-sans); transition: border-color 0.2s;
+}
+.input-field:focus { border-color: var(--accent); background: var(--bg-page); }
+.textarea-field {
+  width: 100%; min-height: 80px; padding: 12px 14px;
+  background: var(--bg-subtle); border-radius: var(--radius-md);
+  font-size: 14px; color: var(--text-primary); border: 1px solid transparent;
+  outline: none; resize: none; font-family: var(--font-sans); line-height: 1.5;
+}
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: var(--fw-medium); color: var(--text-secondary); margin-bottom: 6px; }
+.form-row { display: flex; gap: 10px; }
+.form-group.half { flex: 1; }
+
+/* Dual Range Slider */
+.dual-range { position: relative; height: 36px; margin: 6px 0; }
+.dual-range .range-track { position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--bg-muted); border-radius: 2px; transform: translateY(-50%); }
+.dual-range .range-fill { position: absolute; top: 50%; height: 3px; border-radius: 2px; transform: translateY(-50%); background: linear-gradient(90deg, var(--accent), var(--purple)); }
+.dual-range input[type="range"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; margin: 0; }
+.dual-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: #fff; border-radius: 50%; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15), 0 0 0 2px var(--accent); pointer-events: all; }
+.dual-range input[type="range"]:last-child::-webkit-slider-thumb { box-shadow: 0 1px 4px rgba(0,0,0,0.15), 0 0 0 2px var(--purple); }
+
+/* Progress */
+.progress-bar { width: 100%; height: 3px; background: var(--bg-muted); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); border-radius: 2px; transition: width 0.3s var(--ease); }
+
+/* Spectrum */
+.spectrum-item { margin-bottom: 14px; }
+.spectrum-labels { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.spectrum-labels span { font-size: 11px; color: var(--text-tertiary); }
+.spectrum-labels .dim-name { font-size: 10px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: 0.4px; }
+.spectrum-track { height: 4px; background: var(--bg-muted); border-radius: 2px; position: relative; }
+.spectrum-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--teal), var(--accent)); }
+.spectrum-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; border: 2px solid var(--accent); box-shadow: var(--shadow-sm); }
+
+/* Chat */
+.chat-bubble { display: flex; margin-bottom: 12px; align-items: flex-start; }
+.chat-bubble.user { justify-content: flex-end; }
+.bubble-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; margin-right: 8px; flex-shrink: 0; font-size: 11px; font-weight: var(--fw-semibold); color: #fff; }
+.bubble-content { max-width: 72%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55; }
+.bubble-content.assistant { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-default); box-shadow: var(--shadow-sm); border-bottom-left-radius: 4px; }
+.bubble-content.user { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.typing-indicator { display: flex; gap: 4px; padding: 4px 0; }
+.typing-indicator .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-placeholder); animation: typing 1.4s infinite; }
+.typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,60%,100%{opacity:0.3;transform:translateY(0)} 30%{opacity:1;transform:translateY(-2px)} }
+
+/* Options */
+.option-item {
+  display: flex; align-items: center; padding: 12px 14px;
+  background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  cursor: pointer; transition: all 0.15s var(--ease); margin-bottom: 8px;
+}
+.option-item:active { border-color: var(--accent); background: var(--accent-light); }
+.option-index { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: var(--fw-semibold); color: var(--text-secondary); margin-right: 10px; flex-shrink: 0; }
+.option-text { font-size: 14px; color: var(--text-primary); line-height: 1.4; }
+
+/* Method cards */
+.method-card {
+  display: flex; align-items: center; padding: 16px; background: var(--bg-card);
+  border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+  cursor: pointer; transition: all 0.15s var(--ease); margin-bottom: 10px;
+}
+.method-card:active { border-color: var(--accent); transform: scale(0.98); }
+.method-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-right: 14px; font-size: 22px; }
+
+/* Match card */
+.match-card-container { margin: 0 20px; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-lg); background: var(--bg-card); }
+.match-photo-area { width: 100%; height: 200px; background: linear-gradient(135deg, #e8d5c8 0%, #d4b8a8 50%, #c9a593 100%); position: relative; display: flex; align-items: flex-end; }
+.match-photo-overlay { width: 100%; padding: 16px 20px; background: linear-gradient(0deg, rgba(0,0,0,0.5), transparent); }
+.match-photo-overlay h2 { font-size: 22px; font-weight: var(--fw-semibold); color: #fff; letter-spacing: -0.5px; }
+.match-photo-overlay p { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+.score-ring { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: var(--fw-semibold); color: var(--accent); flex-shrink: 0; }
+
+/* AI feature cards */
+.ai-feat-card { flex: 1; padding: 14px; background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); cursor: pointer; transition: all 0.15s var(--ease); }
+.ai-feat-card:active { transform: scale(0.97); box-shadow: var(--shadow-md); }
+
+/* Activity cards */
+.activity-card { display: flex; align-items: center; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); gap: 12px; cursor: pointer; margin-bottom: 8px; }
+.activity-card:active { background: var(--bg-subtle); }
+.act-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+
+/* Room list */
+.room-item { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-default); cursor: pointer; transition: background 0.15s; }
+.room-item:active { background: var(--bg-subtle); }
+.room-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-light), var(--purple-light)); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-semibold); color: var(--accent); margin-right: 12px; flex-shrink: 0; position: relative; }
+.unread-dot { position: absolute; top: -1px; right: -1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; font-weight: var(--fw-semibold); }
+
+/* Message bubbles */
+.msg-item { display: flex; margin-bottom: 10px; align-items: flex-end; gap: 8px; }
+.msg-item.mine { flex-direction: row-reverse; }
+.msg-avatar-sm { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-light), var(--purple-light)); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: var(--fw-semibold); color: var(--accent); flex-shrink: 0; }
+.msg-bubble { max-width: 72%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
+.msg-bubble.theirs { background: var(--bg-card); border: 1px solid var(--border-default); color: var(--text-primary); border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm); }
+.msg-bubble.mine { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.msg-system { text-align: center; padding: 8px; font-size: 11px; color: var(--text-placeholder); }
+.msg-meta-wrap { display: flex; justify-content: center; margin: 6px 0 10px; }
+.msg-meta { padding: 6px 12px; font-size: 11px; color: var(--text-tertiary); background: var(--bg-subtle); border-radius: 12px; max-width: 86%; line-height: 1.5; text-align: center; }
+.unlock-btn { background: #fff; border: 1px solid var(--accent); color: var(--accent); padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 14px; cursor: pointer; white-space: nowrap; }
+.unlock-btn:active { opacity: 0.8; }
+.unlock-btn.pending { background: var(--bg-subtle); border-color: var(--border-default); color: var(--text-tertiary); cursor: default; }
+.unlock-btn.unlocked { background: #e6f7ec; border-color: #0aae5a; color: #0a8848; }
+.pw-check { display: flex; align-items: center; gap: 8px; color: var(--text-tertiary); font-size: 12px; }
+.pw-check.ok { color: #0a8848; }
+.pw-check.ok .pw-check-icon { color: #0a8848; }
+.pw-check-icon { font-size: 13px; width: 14px; display: inline-block; text-align: center; }
+
+/* Suggestions panel */
+.suggest-panel { padding: 12px 16px; border-top: 1px solid var(--border-default); background: var(--bg-page); }
+.suggest-item { padding: 8px 12px; background: var(--bg-subtle); border-radius: var(--radius-md); cursor: pointer; margin-bottom: 6px; font-size: 13px; line-height: 1.4; }
+.suggest-item:active { opacity: 0.7; }
+
+/* Input bars */
+.input-bar { display: flex; align-items: center; padding: 10px 16px; background: var(--bg-page); border-top: 1px solid var(--border-default); gap: 8px; flex-shrink: 0; }
+.input-bar input { flex: 1; height: 38px; padding: 0 14px; background: var(--bg-subtle); border: 1px solid var(--border-default); border-radius: var(--radius-md); font-size: 14px; font-family: var(--font-sans); color: var(--text-primary); outline: none; }
+.input-bar input:focus { border-color: var(--accent); }
+.send-btn { height: 38px; padding: 0 14px; border-radius: var(--radius-md); background: var(--bg-muted); color: var(--text-placeholder); font-size: 14px; font-weight: var(--fw-medium); border: none; cursor: pointer; font-family: var(--font-sans); }
+.send-btn.active { background: var(--accent); color: #fff; }
+.ai-btn { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--accent)); display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; flex-shrink: 0; font-size: 11px; font-weight: 700; color: #fff; }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.animate-in { animation: fadeIn 0.3s var(--ease) forwards; }
+
+/* Scrollbar hide */
+::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Photo upload */
+.photo-upload { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; background: var(--bg-subtle); border: 2px dashed var(--border-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 22px; }
+
+/* ===== v2: Fudan landmark personality card ===== */
+.fudan-card {
+  position: relative; width: 100%; aspect-ratio: 9 / 14;
+  border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 40px -12px rgba(40, 30, 50, 0.35);
+  margin: 14px 0 12px; user-select: none; -webkit-user-select: none;
+}
+.fudan-card .bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(170deg, #1a2238 0%, #2d3a5f 35%, #6e4a52 65%, #c9805c 100%);
+}
+.fudan-card .bg::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,220,180,0.4) 0%, transparent 40%),
+    radial-gradient(ellipse at 70% 80%, rgba(199,90,60,0.5) 0%, transparent 50%);
+}
+/* simple Guanghua tower silhouette via gradients */
+.fudan-card .skyline {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+  background:
+    linear-gradient(to top, rgba(20,15,30,0.85) 0%, rgba(20,15,30,0.4) 60%, transparent 100%);
+}
+.fudan-card .skyline::after {
+  content: ''; position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%);
+  width: 22%; height: 70%;
+  background: linear-gradient(to top, rgba(15,10,20,0.95), rgba(15,10,20,0.7));
+  clip-path: polygon(20% 100%, 20% 18%, 35% 18%, 35% 8%, 50% 0%, 65% 8%, 65% 18%, 80% 18%, 80% 100%);
+}
+.fudan-card .stars {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1px 1px at 18% 12%, rgba(255,250,220,0.9), transparent),
+    radial-gradient(1px 1px at 78% 8%, rgba(255,250,220,0.8), transparent),
+    radial-gradient(1.5px 1.5px at 42% 18%, rgba(255,250,220,1), transparent),
+    radial-gradient(1px 1px at 88% 22%, rgba(255,250,220,0.6), transparent),
+    radial-gradient(1px 1px at 25% 28%, rgba(255,250,220,0.7), transparent),
+    radial-gradient(2px 2px at 60% 14%, rgba(255,255,255,1), transparent);
+}
+.fudan-card .content {
+  position: absolute; inset: 0; padding: 24px 22px;
+  display: flex; flex-direction: column; color: #fff;
+  font-family: var(--font-sans);
+}
+.fudan-card .brand {
+  font-size: 11px; letter-spacing: 4px; opacity: 0.75;
+  text-transform: uppercase; font-weight: 500;
+}
+.fudan-card .brand-zh { font-size: 13px; letter-spacing: 6px; margin-top: 2px; opacity: 0.85; }
+.fudan-card .type-name {
+  margin-top: 28px; font-size: 30px; font-weight: 600;
+  letter-spacing: -0.5px; line-height: 1.15;
+}
+.fudan-card .type-name .dot {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  background: #ffb892; margin: 0 8px 6px; vertical-align: middle;
+}
+.fudan-card .type-zh { font-size: 14px; opacity: 0.85; margin-top: 8px; letter-spacing: 1px; }
+.fudan-card .slogan {
+  margin-top: auto; margin-bottom: 60px;
+  font-size: 14px; line-height: 1.7; opacity: 0.92;
+  font-weight: 300; letter-spacing: 0.3px;
+  border-left: 2px solid rgba(255,184,146,0.6); padding-left: 12px;
+}
+.fudan-card .scarcity {
+  position: absolute; left: 22px; bottom: 24px;
+  font-size: 10px; letter-spacing: 1px; opacity: 0.75;
+}
+.fudan-card .scarcity strong { color: #ffb892; font-weight: 600; font-size: 13px; }
+.fudan-card .qr {
+  position: absolute; right: 18px; bottom: 18px;
+  width: 52px; height: 52px; background: #fff; padding: 4px;
+  border-radius: 6px;
+}
+.fudan-card .qr svg { width: 100%; height: 100%; }
+.card-save-hint {
+  text-align: center; font-size: 11px; color: var(--text-tertiary);
+  padding: 6px 0 0;
+}
+.share-row { display: flex; gap: 8px; margin-top: 10px; }
+.share-btn {
+  flex: 1; padding: 10px; border-radius: var(--radius-md);
+  background: var(--bg-subtle); border: 1px solid var(--border-default);
+  font-size: 12px; color: var(--text-primary); cursor: pointer;
+  font-family: var(--font-sans); display: flex; align-items: center;
+  justify-content: center; gap: 5px;
+}
+
+/* ===== v2: Trivia ===== */
+.trivia-cover {
+  position: relative; padding: 32px 24px 24px;
+  background: linear-gradient(160deg, #fef3eb 0%, #fde6dd 50%, #f9d4c5 100%);
+  border-radius: 16px; margin: 0 0 16px; overflow: hidden;
+}
+.trivia-cover::before {
+  content: '🍜'; position: absolute; right: -10px; top: -10px;
+  font-size: 72px; opacity: 0.25; transform: rotate(15deg);
+}
+.trivia-cover h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 6px; color: #4a2c1a; }
+.trivia-cover p { font-size: 13px; color: #7a4f3a; line-height: 1.6; margin: 0 0 14px; }
+.trivia-cover .meta { display: flex; gap: 14px; font-size: 11px; color: #9a6b54; }
+.trivia-cover .meta span::before { content: '· '; }
+
+.trivia-progress { display: flex; gap: 4px; padding: 0 4px 18px; }
+.trivia-progress-dot { flex: 1; height: 3px; border-radius: 2px; background: var(--bg-muted); }
+.trivia-progress-dot.done { background: var(--accent); }
+
+.trivia-q { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; margin: 8px 0 18px; line-height: 1.4; }
+.trivia-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; margin-bottom: 10px; cursor: pointer;
+  background: var(--bg-subtle); border: 1.5px solid transparent;
+  border-radius: 12px; transition: all 0.15s var(--ease);
+}
+.trivia-opt:hover { background: var(--accent-light); border-color: var(--accent); }
+.trivia-opt .emoji { font-size: 22px; flex-shrink: 0; }
+.trivia-opt .text { font-size: 14px; line-height: 1.4; color: var(--text-primary); }
+
+.trivia-result-canteen {
+  background: linear-gradient(160deg, #fef3eb 0%, #fbeee8 100%);
+  border-radius: 16px; padding: 26px 22px; text-align: center;
+  margin-bottom: 16px; position: relative; overflow: hidden;
+}
+.trivia-result-canteen .canteen-emoji { font-size: 56px; margin-bottom: 10px; }
+.trivia-result-canteen h3 { font-size: 22px; font-weight: 600; color: #4a2c1a; letter-spacing: -0.5px; margin: 0 0 4px; }
+.trivia-result-canteen .tagline { font-size: 12px; color: #9a6b54; letter-spacing: 2px; margin-bottom: 14px; }
+.trivia-result-canteen .desc { font-size: 13px; color: #7a4f3a; line-height: 1.7; }
+.trivia-cta {
+  margin-top: 18px; padding: 18px 20px; border-radius: 14px;
+  background: linear-gradient(135deg, #1a2238 0%, #6e4a52 100%);
+  color: #fff; position: relative; overflow: hidden;
+}
+.trivia-cta::after {
+  content: '✨'; position: absolute; right: 16px; top: 50%;
+  transform: translateY(-50%); font-size: 24px; opacity: 0.6;
+}
+.trivia-cta .cta-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; letter-spacing: 0.3px; }
+.trivia-cta .cta-sub { font-size: 12px; opacity: 0.85; line-height: 1.6; }
+
+/* ===== v2: Unmatched letter ===== */
+.letter-paper {
+  background: linear-gradient(180deg, #fefcf6 0%, #faf6e9 100%);
+  border-radius: 14px; padding: 24px 22px; margin-bottom: 16px;
+  position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  border: 1px solid #efe9d4;
+}
+.letter-paper::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), #d97e6c, var(--accent));
+  border-radius: 14px 14px 0 0;
+}
+.letter-paper .from {
+  font-size: 11px; color: var(--text-tertiary); letter-spacing: 1px;
+  margin-bottom: 14px; font-weight: 500;
+}
+.letter-paper .from::before { content: '✉ '; }
+.letter-paper .greet { font-size: 15px; font-weight: 600; color: #4a3a2a; margin-bottom: 12px; }
+.letter-paper p {
+  font-size: 14px; line-height: 1.85; color: #5a4a3a;
+  margin: 0 0 12px; font-family: 'Georgia', var(--font-sans);
+}
+.letter-paper p strong { color: #4a3a2a; font-weight: 600; }
+.letter-thing {
+  background: rgba(255, 255, 255, 0.6); border-left: 3px solid var(--accent);
+  padding: 12px 14px; margin: 10px 0 14px; border-radius: 4px;
+  font-size: 13px; line-height: 1.65; color: #5a4a3a;
+}
+.letter-thing .label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--accent); letter-spacing: 1px; margin-bottom: 4px;
+}
+.letter-paper .sign {
+  margin-top: 14px; text-align: right; font-style: italic;
+  color: var(--text-tertiary); font-size: 13px;
+}
+
+.countdown-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent), #d97e6c);
+  color: #fff; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.5px;
+}
+.countdown-pill .pulse {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #fff; animation: pulse 1.4s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ===== v2: Demo scene switcher ===== */
+.demo-switcher {
+  position: fixed; top: 12px; right: 12px; z-index: 1000;
+  background: rgba(20, 20, 30, 0.92); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 3px;
+  font-family: var(--font-sans);
+}
+.demo-switcher .label {
+  font-size: 9px; color: #a0a0b0; letter-spacing: 1px;
+  text-align: center; padding: 2px 0; text-transform: uppercase;
+}
+.demo-switcher button {
+  background: rgba(255,255,255,0.08); color: #fff; border: none;
+  padding: 6px 10px; border-radius: 6px; font-size: 11px;
+  cursor: pointer; font-family: var(--font-sans); white-space: nowrap;
+  transition: background 0.15s;
+}
+.demo-switcher button:hover { background: rgba(255,255,255,0.18); }
+.demo-switcher button.active { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ===== v2 Demo scene switcher (remove on production) ===== -->
+<div class="demo-switcher" id="demo-switcher">
+  <div class="label">DEMO</div>
+  <button onclick="demoGoto('login')">① 登录</button>
+  <button onclick="demoGoto('register')">①ᵇ 新用户注册</button>
+  <button onclick="demoGoto('trivia')">② 趣味测试</button>
+  <button onclick="demoGoto('card')">③ 人格卡片</button>
+  <button onclick="demoGoto('pool')">④ 推荐池</button>
+  <button onclick="demoGoto('matched')">⑤ 双向通过</button>
+  <button onclick="demoGoto('chatroom')">⑥ 站内聊天</button>
+  <button onclick="demoGoto('unmatched')">⑦ 未匹配信</button>
+  <button onclick="demoGoto('subscribe')">⑧ 公众号</button>
+  <button onclick="document.getElementById('demo-switcher').style.display='none'" style="background:rgba(255,80,80,0.3);margin-top:4px;font-size:9px;">隐藏</button>
+</div>
+
+<div class="phone-frame">
+
+<!-- ===== LOGIN ===== -->
+<div id="login-page" class="page-view active">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div class="page-content" style="display:flex;flex-direction:column;justify-content:center;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:36px;" class="animate-in">
+      <div style="width:72px;height:72px;margin:0 auto 16px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:var(--radius-xl);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(232,96,92,0.25);">
+        <span style="font-size:28px;font-weight:var(--fw-semibold);color:#fff;">念</span>
+      </div>
+      <h1 style="font-size:28px;font-weight:var(--fw-semibold);letter-spacing:-0.8px;color:var(--text-primary);">复旦念念</h1>
+      <p style="font-size:14px;color:var(--text-tertiary);margin-top:6px;">念念不忘，必有回响</p>
+    </div>
+    <div class="animate-in" id="login-form-stage">
+      <!-- Tab 切换 -->
+      <div style="display:flex;border-bottom:1px solid var(--border-default);margin-bottom:22px;">
+        <div id="auth-tab-login" onclick="switchAuthTab('login')" style="flex:1;text-align:center;padding:12px 0;font-size:15px;font-weight:600;color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-1px;cursor:pointer;letter-spacing:0.5px;">登录</div>
+        <div id="auth-tab-register" onclick="switchAuthTab('register')" style="flex:1;text-align:center;padding:12px 0;font-size:15px;font-weight:500;color:var(--text-tertiary);cursor:pointer;letter-spacing:0.5px;">注册</div>
+      </div>
+
+      <!-- 登录：邮箱 + 密码 -->
+      <div id="auth-mode-login">
+        <div class="form-group">
+          <label class="form-label">复旦邮箱</label>
+          <input class="input-field" id="login-direct-email" placeholder="学号@m.fudan.edu.cn" type="email" value="test@m.fudan.edu.cn">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input class="input-field" id="login-direct-password" placeholder="请输入密码" type="password" value="fudan2026">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-tertiary);margin-top:6px;">
+            <span style="color:var(--text-placeholder);">演示：fudan2026</span>
+            <span style="color:var(--accent);cursor:pointer;" onclick="alert('演示版未实现 — 真实环境会发邮箱重置链接')">忘记密码？</span>
+          </div>
+        </div>
+        <div id="login-direct-error" style="font-size:12px;color:var(--accent);margin-bottom:10px;display:none;"></div>
+        <button class="btn-primary" onclick="loginWithPassword()" style="margin-bottom:10px;">登录</button>
+        <div style="text-align:center;font-size:12px;color:var(--text-tertiary);margin-top:8px;">
+          还没有账号？<span style="color:var(--accent);cursor:pointer;font-weight:500;" onclick="switchAuthTab('register')">立即注册 →</span>
+        </div>
+      </div>
+
+      <!-- 注册：邮箱→验证码→手机号→onboarding -->
+      <div id="auth-mode-register" style="display:none;">
+        <!-- 阶段 1 -->
+        <div id="login-stage-email">
+          <div class="form-group">
+            <label class="form-label">复旦邮箱</label>
+            <input class="input-field" id="login-email" placeholder="学号@m.fudan.edu.cn" type="email" value="22210240001@m.fudan.edu.cn">
+            <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px;line-height:1.5;">仅接受 <code style="background:var(--bg-subtle);padding:1px 5px;border-radius:3px;">@m.fudan.edu.cn</code>（本硕生）或 <code style="background:var(--bg-subtle);padding:1px 5px;border-radius:3px;">@fudan.edu.cn</code>（教职工/博士）</div>
+          </div>
+          <div id="login-error" style="font-size:12px;color:var(--accent);margin-bottom:10px;display:none;"></div>
+          <button class="btn-primary" onclick="sendLoginCode()" style="margin-bottom:10px;">发送邮箱验证码</button>
+        </div>
+        <!-- 阶段 2：输入验证码 -->
+        <div id="login-stage-code" style="display:none;">
+          <div style="padding:12px 14px;background:var(--accent-light);border-radius:10px;margin-bottom:14px;font-size:12px;color:var(--accent);line-height:1.5;">
+            ✉ 验证码已发到 <strong id="login-email-display"></strong><br>
+            <span style="font-size:11px;color:var(--text-tertiary);">未收到？检查垃圾邮件，或 <span style="color:var(--accent);cursor:pointer;text-decoration:underline;" onclick="resetLoginEmail()">换个邮箱</span></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">6 位验证码</label>
+            <input class="input-field" id="login-code" placeholder="000000" maxlength="6" inputmode="numeric" style="letter-spacing:8px;font-size:18px;text-align:center;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-tertiary);margin-top:6px;">
+              <span id="login-code-timer">60 秒后可重发</span>
+              <span style="color:var(--text-placeholder);">演示验证码：123456</span>
+            </div>
+          </div>
+          <div id="login-code-error" style="font-size:12px;color:var(--accent);margin-bottom:10px;display:none;"></div>
+          <button class="btn-primary" onclick="verifyLoginCode()" style="margin-bottom:10px;">验证并继续</button>
+        </div>
+        <!-- 阶段 3：设置登录密码 -->
+        <div id="login-stage-password" style="display:none;">
+          <div style="padding:12px 14px;background:var(--bg-subtle);border-radius:10px;margin-bottom:14px;font-size:12px;color:var(--text-secondary);line-height:1.6;">
+            🔐 设置登录密码<br>
+            <span style="font-size:11px;color:var(--text-tertiary);">下次登录用邮箱 + 密码即可，无需再次邮箱验证</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">设置密码</label>
+            <input class="input-field" id="register-password" placeholder="至少 8 位 · 需含字母和数字" type="password" oninput="updatePasswordChecks()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">确认密码</label>
+            <input class="input-field" id="register-password-confirm" placeholder="再次输入密码" type="password" oninput="updatePasswordChecks()">
+          </div>
+          <!-- 实时校验提示 -->
+          <div id="register-password-checks" style="background:var(--bg-subtle);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.8;">
+            <div class="pw-check" data-rule="length">
+              <span class="pw-check-icon">○</span>
+              <span class="pw-check-text">至少 8 位</span>
+            </div>
+            <div class="pw-check" data-rule="letter">
+              <span class="pw-check-icon">○</span>
+              <span class="pw-check-text">包含字母</span>
+            </div>
+            <div class="pw-check" data-rule="digit">
+              <span class="pw-check-icon">○</span>
+              <span class="pw-check-text">包含数字</span>
+            </div>
+            <div class="pw-check" data-rule="match">
+              <span class="pw-check-icon">○</span>
+              <span class="pw-check-text">两次输入一致</span>
+            </div>
+          </div>
+          <div id="register-password-error" style="font-size:12px;color:var(--accent);margin-bottom:10px;display:none;"></div>
+          <button class="btn-primary" id="register-password-btn" onclick="setPassword()" style="margin-bottom:10px;opacity:0.4;pointer-events:none;">注册并开始新人引导</button>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--text-tertiary);margin-top:8px;">
+          已有账号？<span style="color:var(--accent);cursor:pointer;font-weight:500;" onclick="switchAuthTab('login')">直接登录 →</span>
+        </div>
+      </div>
+
+      <!-- 趣味测试入口（始终显示） -->
+      <div style="margin-top:22px;padding:14px 16px;background:linear-gradient(135deg,#fef3eb,#fde6dd);border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:12px;" onclick="navigateTo('trivia')">
+        <span style="font-size:28px;">🍜</span>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;color:#4a2c1a;">先来个 3 分钟轻测试 →</div>
+          <div style="font-size:11px;color:#9a6b54;margin-top:2px;">不用注册 · 测测你属于复旦哪个食堂</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text-placeholder);margin-top:16px;">登录即表示同意 <span style="color:var(--accent);cursor:pointer;">《用户协议》</span> 和 <span style="color:var(--accent);cursor:pointer;">《隐私政策》</span></div>
+  </div>
+</div>
+
+<!-- ===== v2: TRIVIA (P1.4 复旦人格学) ===== -->
+<div id="trivia-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div style="display:flex;align-items:center;padding:4px 20px 10px;">
+    <span style="font-size:20px;cursor:pointer;color:var(--text-primary);width:32px;" onclick="navigateTo('login')">&#8249;</span>
+    <span style="flex:1;text-align:center;font-size:12px;font-weight:500;color:var(--text-tertiary);">复旦人格学 · 第 1 期</span>
+    <span style="width:32px;"></span>
+  </div>
+  <div id="trivia-body" class="page-content" style="padding:0 20px 24px;"></div>
+</div>
+
+<!-- ===== v2: ICEBREAK (P0.4 破冰话题 + 跳转外部 IM) ===== -->
+<div id="icebreak-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div style="display:flex;align-items:center;padding:4px 20px 10px;">
+    <span style="font-size:20px;cursor:pointer;color:var(--text-primary);width:32px;" onclick="navigateTo('discover')">&#8249;</span>
+    <span style="flex:1;text-align:center;font-size:12px;font-weight:500;color:var(--text-tertiary);">破冰话题</span>
+    <span style="width:32px;"></span>
+  </div>
+  <div id="icebreak-body" class="page-content" style="padding:0 20px 24px;"></div>
+</div>
+
+<!-- ===== v2: SUBSCRIBE (P0.6 公众号订阅引导) ===== -->
+<div id="subscribe-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div style="display:flex;align-items:center;padding:4px 20px 10px;">
+    <span style="font-size:20px;cursor:pointer;color:var(--text-primary);width:32px;" onclick="navigateTo('discover')">&#8249;</span>
+    <span style="flex:1;text-align:center;font-size:12px;font-weight:500;color:var(--text-tertiary);">订阅消息提醒</span>
+    <span style="width:32px;"></span>
+  </div>
+  <div id="subscribe-body" class="page-content" style="padding:0 20px 24px;"></div>
+</div>
+
+<!-- ===== ONBOARDING ===== -->
+<div id="onboarding-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div id="ob-header" style="display:none;padding:4px 20px 10px;align-items:center;">
+    <span style="font-size:20px;cursor:pointer;color:var(--text-primary);width:32px;" onclick="obGoBack()">&#8249;</span>
+    <span id="ob-step-text" style="flex:1;text-align:center;font-size:12px;font-weight:var(--fw-medium);color:var(--text-tertiary);"></span>
+    <span style="width:32px;"></span>
+  </div>
+  <div id="ob-body" class="page-content" style="padding:0;"></div>
+</div>
+
+<!-- ===== DISCOVER ===== -->
+<div id="discover-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div id="discover-content" class="page-content" style="padding-bottom:110px;"></div>
+  <div id="match-actions" style="position:absolute;bottom:52px;left:0;right:0;display:flex;justify-content:center;gap:16px;padding:14px 20px 10px;background:linear-gradient(transparent,var(--bg-page) 50%);"></div>
+  <div class="tab-bar"><div class="tab-item active" onclick="switchTab('discover')"><span class="tab-icon">&#9829;</span><span>发现</span></div><div class="tab-item" onclick="switchTab('chat')"><span class="tab-icon">&#9993;</span><span>消息</span></div><div class="tab-item" onclick="switchTab('profile')"><span class="tab-icon">&#9786;</span><span>我的</span></div></div>
+</div>
+
+<!-- AI Hub page removed - AI features integrated into chat list -->
+
+<!-- ===== CHAT LIST ===== -->
+<div id="chat-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div id="chat-list-content" class="page-content" style="padding-bottom:52px;"></div>
+  <div class="tab-bar"><div class="tab-item" onclick="switchTab('discover')"><span class="tab-icon">&#9829;</span><span>发现</span></div><div class="tab-item active" onclick="switchTab('chat')"><span class="tab-icon">&#9993;</span><span>消息</span></div><div class="tab-item" onclick="switchTab('profile')"><span class="tab-icon">&#9786;</span><span>我的</span></div></div>
+</div>
+
+<!-- ===== CHATROOM ===== -->
+<div id="chatroom-page" class="page-view">
+  <div style="display:flex;align-items:center;padding:40px 16px 10px;background:var(--bg-page);border-bottom:1px solid var(--border-default);flex-shrink:0;">
+    <span style="font-size:20px;cursor:pointer;margin-right:10px;" onclick="navigateTo('chat')">&#8249;</span>
+    <span id="chatroom-title" style="font-size:15px;font-weight:var(--fw-semibold);flex:1;">对话</span>
+  </div>
+  <div id="unlock-bar" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:linear-gradient(90deg,#fff7ef 0%,#fff0ed 100%);border-bottom:1px solid var(--border-default);flex-shrink:0;"></div>
+  <div id="chatroom-messages" class="page-content" style="padding:12px 16px;"></div>
+  <div id="suggestions-panel" class="suggest-panel" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <span data-suggest-title style="font-size:11px;font-weight:var(--fw-semibold);color:var(--text-tertiary);">小念建议</span>
+      <span style="font-size:11px;color:var(--text-placeholder);cursor:pointer;" onclick="hideSuggestions()">收起</span>
+    </div>
+    <div id="suggestions-list"></div>
+  </div>
+  <div class="input-bar">
+    <button class="ai-btn" onclick="showAISuggestions()">AI</button>
+    <input id="chatroom-input" placeholder="说点什么..." oninput="updateSendBtn()" onkeydown="if(event.key==='Enter')sendChatroomMsg()">
+    <button id="chatroom-send-btn" class="send-btn" onclick="sendChatroomMsg()">发送</button>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div id="profile-page" class="page-view">
+  <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+  <div id="profile-page-content" class="page-content" style="padding-bottom:52px;"></div>
+  <div class="tab-bar"><div class="tab-item" onclick="switchTab('discover')"><span class="tab-icon">&#9829;</span><span>发现</span></div><div class="tab-item" onclick="switchTab('chat')"><span class="tab-icon">&#9993;</span><span>消息</span></div><div class="tab-item active" onclick="switchTab('profile')"><span class="tab-icon">&#9786;</span><span>我的</span></div></div>
+</div>
+
+</div><!-- phone-frame -->
+
+<script>
+// ==================== DATA ====================
+const QUIZ_QUESTIONS=[
+  // E 社交能量
+  {id:1,dimension:'E',question:'周末没课/没实验时，你最常出现在哪？',options:[{text:'宿舍 / 一个人在自习室',score:0},{text:'江湾图书馆三楼或文图，安静角落',score:1},{text:'旦苑咖啡 — 和一两个朋友写论文聊天',score:2},{text:'政肃路撸串 / 食堂组局，人多才热闹',score:3}]},
+  {id:2,dimension:'E',question:'朋友拉你去 3108 看一场学生晚会/讲座，你的反应？',options:[{text:'编个理由溜了',score:0},{text:'答应但躲后排，看完就走',score:1},{text:'兴致勃勃，再拉两个熟人一起去',score:2},{text:'抢前排 + 拍 vlog 发朋友圈',score:3}]},
+  {id:3,dimension:'E',question:'系里/实验室团建去江湾烧烤，你是哪一种？',options:[{text:'临时找借口不去',score:0},{text:'去了，但基本沉默',score:1},{text:'能接住话题，玩得开心',score:2},{text:'主动当组织者 + 主持人',score:3}]},
+  {id:4,dimension:'E',question:'伴侣去外地实习一个月，你的状态？',options:[{text:'终于可以享受个人时间了',score:0},{text:'有点想，但也能好好安排自己',score:1},{text:'会经常想念，每天视频通话',score:2},{text:'非常难熬，会数着日子等 ta 回来',score:3}]},
+
+  // C 亲密距离
+  {id:5,dimension:'C',question:'看到 ta 朋友圈，但 ta 没回你消息，你会？',options:[{text:'各忙各的，挺正常',score:0},{text:'心里有点在意但不会说',score:1},{text:'会再发一条试探一下',score:2},{text:'直接私聊问"在吗"',score:3}]},
+  {id:6,dimension:'C',question:'ta 说"今天想自己待会儿"，你...',options:[{text:'完全理解，给 ta 空间',score:0},{text:'尊重但心里有点失落',score:1},{text:'委屈但不说',score:2},{text:'很受伤，会追问"是不是我哪里做错了"',score:3}]},
+  {id:7,dimension:'C',question:'和伴侣产生分歧时，你会？',options:[{text:'先冷静一下，过两天再谈',score:0},{text:'不舒服但会暂时忍着',score:1},{text:'当场讨论清楚，不过夜',score:2},{text:'必须立刻解决，不然睡不着',score:3}]},
+  {id:8,dimension:'C',question:'你对爱情的态度更接近哪个？',options:[{text:'爱情是锦上添花，不是必需品',score:0},{text:'期待爱情但不强求',score:1},{text:'相信真爱，愿意主动寻找',score:2},{text:'爱情至上，没有爱情活不下去',score:3}]},
+
+  // X 情感表达
+  {id:9,dimension:'X',question:'在江湾图书馆遇到喜欢的人，你...',options:[{text:'假装没看见，低头快走',score:0},{text:'点个头打招呼，然后坐远一点',score:1},{text:'主动过去坐下来聊几句',score:2},{text:'直接邀请"一起去旦苑喝一杯？"',score:3}]},
+  {id:10,dimension:'X',question:'你理想的第一次约会画面是？',options:[{text:'旦苑各点一杯美式，聊到关门',score:0},{text:'食堂吃顿饭，环湖路走一圈',score:1},{text:'艺术教育中心看话剧 + 光华楼夜游',score:2},{text:'精心策划一整天，从清晨到深夜',score:3}]},
+  {id:11,dimension:'X',question:'关于"我爱你"三个字，你觉得？',options:[{text:'说不出口，更愿意用行动证明',score:0},{text:'特殊时刻才会说',score:1},{text:'时不时会说，让对方安心',score:2},{text:'每天都要说，而且要对方也说',score:3}]},
+  {id:12,dimension:'X',question:'你对恋爱中的仪式感怎么看？',options:[{text:'觉得没必要，平淡就是幸福',score:0},{text:'偶尔来一点小惊喜就行',score:1},{text:'重要节日必须有所表示',score:2},{text:'生活需要仪式感来保鲜',score:3}]},
+
+  // P 恋爱节奏
+  {id:13,dimension:'P',question:'心动 3 个月还没确认关系，你的做法？',options:[{text:'顺其自然，感觉来了再说',score:0},{text:'慢慢靠近，再看一看',score:1},{text:'主动找机会聊清楚',score:2},{text:'不能再拖了，必须确定',score:3}]},
+  {id:14,dimension:'P',question:'ta 临时赶 paper 取消你们的约会，你...',options:[{text:'完全理解，学业重要',score:0},{text:'有点失望但能接受',score:1},{text:'不开心，希望 ta 补偿',score:2},{text:'觉得不被重视，会很生气',score:3}]},
+  {id:15,dimension:'P',question:'选伴侣时你最看重的是什么？',options:[{text:'三观一致，精神共鸣',score:0},{text:'性格互补，相处舒服',score:1},{text:'有责任心，能给安全感',score:2},{text:'有心动感，颜值/气场对眼',score:3}]},
+  {id:16,dimension:'P',question:'你希望"复旦最浪漫的故事开头"是？',options:[{text:'江湾偶遇，多看了一眼',score:0},{text:'朋友介绍，慢慢熟起来',score:1},{text:'自己制造机会接近，比如蹭同一门课',score:2},{text:'一见钟情，相辉堂前直接表白',score:3}]}
+];
+const PERSONALITY_TYPES={'WARM_STEADY':{name:'温暖稳定型',center:[7,6,7,5],description:'你是那种让人感到安心和温暖的人。你善于用行动表达爱意，在关系中追求稳定和踏实。',traits:['温柔体贴','有耐心','重承诺','情绪稳定'],tips:'可以尝试更多口头表达情感，偶尔制造一些小惊喜。'},'PASSIONATE_FREE':{name:'热烈自由型',center:[10,9,9,8],description:'你在感情中充满热情和活力，喜欢浪漫和激情。你善于表达自己的感受，享受每一刻心动。',traits:['热情洋溢','浪漫主义','善于表达','追求自由'],tips:'热情是优势，但也要学会给对方空间。'},'RATIONAL_DEEP':{name:'理性深度型',center:[4,5,4,3],description:'你用理性和深度来对待感情。你不轻易动心，但一旦认定就非常专一。',traits:['理性冷静','深度思考','专一忠诚','独立自主'],tips:'试着更多表达自己的脆弱，让对方有机会走进你的内心。'},'GENTLE_CARE':{name:'细腻关怀型',center:[8,7,6,6],description:'你是一个细腻而善解人意的人。你能敏锐地察觉到对方的情绪变化。',traits:['善解人意','敏感细腻','贴心照顾','重视沟通'],tips:'关心别人的同时也要照顾好自己。'},'ADVENTURE_SPARK':{name:'冒险火花型',center:[9,10,10,9],description:'你充满好奇心和冒险精神，在感情中追求持续的火花。',traits:['充满活力','创意十足','敢爱敢恨','追求新鲜'],tips:'试着在一段关系中沉淀下来，细水长流也别有滋味。'},'GROWTH_PARTNER':{name:'成长伙伴型',center:[6,8,5,7],description:'你把恋爱看作两个人共同成长的旅程，相信最好的爱情是彼此成就。',traits:['上进心强','目标明确','互相激励','重视未来'],tips:'追求成长的同时也要享受当下。'},'SECURITY_SEEKER':{name:'安全港湾型',center:[6,4,8,10],description:'你在感情中最看重安全感和确定性，需要明确的承诺和稳定的陪伴。',traits:['重安全感','忠诚可靠','需要确定','渴望陪伴'],tips:'安全感更多来自内心的力量。'},'BALANCED_HARMONY':{name:'平衡和谐型',center:[6,6,6,6],description:'你在感情中追求平衡和和谐，善于在亲密和独立之间找到平衡点。',traits:['善于平衡','包容大度','适应力强','和谐相处'],tips:'偶尔也可以允许自己"失衡"，真实表达比维持表面和谐更健康。'}};
+const DIMENSION_LABELS={E:{name:'情感表达',low:'内敛含蓄',high:'热烈外放'},C:{name:'沟通方式',low:'被动回避',high:'主动直接'},X:{name:'亲密需求',low:'独立自由',high:'亲密依赖'},P:{name:'恋爱节奏',low:'慢热理性',high:'快热感性'}};
+// v2: 复旦地标人格卡片配置 — 每个人格类型一组视觉变量 + slogan + 稀缺感数字
+const FUDAN_CARD_DATA={
+  'WARM_STEADY':{landmark:'江湾图书馆 · 三楼靠窗',accent:'#ffb892',gradient:'170deg, #1a2238 0%, #2d3a5f 35%, #6e4a52 65%, #c9805c 100%',slogan:'你是那种会在江湾图书馆三楼靠窗\n给暗恋的人留座的人。',count:47},
+  'PASSIONATE_FREE':{landmark:'相辉堂 · 月夜',accent:'#ff8a5c',gradient:'170deg, #2a1530 0%, #4a1f3a 35%, #8b2c4a 65%, #d94a5c 100%',slogan:'你的爱情像相辉堂的暮夏晚风 ——\n来势汹汹，但谁都拦不住。',count:23},
+  'RATIONAL_DEEP':{landmark:'光华楼 · 深夜灯',accent:'#8ec5e8',gradient:'170deg, #0f1428 0%, #1a2845 40%, #2d4060 70%, #4a6890 100%',slogan:'你不是不会动心，是动心之前\n要先在光华楼想清楚 17 件事。',count:31},
+  'GENTLE_CARE':{landmark:'本部 · 燕园丁香',accent:'#f4b8d4',gradient:'170deg, #2a1a2e 0%, #4a2845 35%, #7a4068 65%, #c47a9a 100%',slogan:'对方还没说累，你已经把伞\n撑到了 ta 那一边。',count:38},
+  'ADVENTURE_SPARK':{landmark:'江湾 · 黄昏球场',accent:'#ffd16a',gradient:'170deg, #1f1530 0%, #4a2a3a 35%, #b8503c 65%, #f4a040 100%',slogan:'你谈恋爱像复旦马拉松起跑 ——\n第一步就是冲刺。',count:19},
+  'GROWTH_PARTNER':{landmark:'文图 · 清晨',accent:'#a8d8b9',gradient:'170deg, #1a2a28 0%, #2d4a45 35%, #4a6e62 65%, #88b09a 100%',slogan:'你想要的不是恋爱\n是一起在文图占座到 closing 的人。',count:34},
+  'SECURITY_SEEKER':{landmark:'相辉堂 · 雨后',accent:'#b0a8e0',gradient:'170deg, #1c1a30 0%, #2e2b4a 35%, #4a4670 65%, #7a73a8 100%',slogan:'你要的不是惊喜\n是周四晚上 9 点准时到的那条消息。',count:42},
+  'BALANCED_HARMONY':{landmark:'本部 · 校训石',accent:'#c8b888',gradient:'170deg, #1f1f28 0%, #3a3540 35%, #5a4f4a 65%, #8c7a5c 100%',slogan:'你既能陪 ta 看话剧到落泪\n也能让 ta 三天不回消息也不焦虑。',count:29}
+};
+function buildFudanCard(personalityCode){
+  const data=FUDAN_CARD_DATA[personalityCode]||FUDAN_CARD_DATA['WARM_STEADY'];
+  const ptype=PERSONALITY_TYPES[personalityCode]||PERSONALITY_TYPES['WARM_STEADY'];
+  // 简化的二维码视觉占位 SVG
+  const qrSvg=`<svg viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <rect width="21" height="21" fill="#fff"/>
+    <g fill="#1a1a1a">
+      <rect x="0" y="0" width="7" height="7"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3"/>
+      <rect x="14" y="0" width="7" height="7"/><rect x="15" y="1" width="5" height="5" fill="#fff"/><rect x="16" y="2" width="3" height="3"/>
+      <rect x="0" y="14" width="7" height="7"/><rect x="1" y="15" width="5" height="5" fill="#fff"/><rect x="2" y="16" width="3" height="3"/>
+      <rect x="9" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/>
+      <rect x="8" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/>
+      <rect x="9" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/>
+      <rect x="8" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/>
+      <rect x="9" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/>
+      <rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/>
+      <rect x="14" y="13" width="1" height="1"/><rect x="16" y="13" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/>
+      <rect x="9" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="17" y="14" width="1" height="1"/>
+      <rect x="8" y="16" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="14" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/>
+      <rect x="9" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/>
+    </g>
+  </svg>`;
+  const sloganHtml=data.slogan.split('\n').map(l=>`<div>${l}</div>`).join('');
+  return `<div class="fudan-card">
+    <div class="bg" style="background:linear-gradient(${data.gradient});"></div>
+    <div class="bg"><div class="stars"></div></div>
+    <div class="skyline"></div>
+    <div class="content">
+      <div class="brand">FUDAN · NIANNIAN</div>
+      <div class="brand-zh">复 旦 念 念</div>
+      <div class="type-name">${ptype.name.replace('型','')}<span class="dot" style="background:${data.accent};"></span></div>
+      <div class="type-zh">${data.landmark}</div>
+      <div class="slogan" style="border-left-color:${data.accent}99;">${sloganHtml}</div>
+    </div>
+    <div class="scarcity">本周复旦只有 <strong style="color:${data.accent};">${data.count}</strong> 个${ptype.name.replace('型','')}</div>
+    <div class="qr">${qrSvg}</div>
+  </div>
+  <div class="card-save-hint">长按保存图片 · 测测你像复旦的谁</div>
+  <div class="share-row">
+    <button class="share-btn" onclick="alert('已复制小红书文案')">📕 小红书</button>
+    <button class="share-btn" onclick="alert('已生成朋友圈图')">🟢 朋友圈</button>
+    <button class="share-btn" onclick="alert('已复制链接')">🔗 复制</button>
+  </div>`;
+}
+const INTEREST_TAGS=['阅读','电影','音乐','摄影','旅行','美食','健身','瑜伽','跑步','游泳','篮球','足球','滑雪','潜水','画画','烹饪','烘焙','咖啡','品茶','编程','设计','写作','桌游','剧本杀','密室','猫','狗','露营','徒步','骑行','动漫','游戏','看展','话剧','演唱会'];
+// AI dynamic chat - truly contextual, follows up on user's specific words
+const AI_OPENING='嘿！想了解你一下——上次让你心动的瞬间是什么？可以是一个人、一部电影、或者任何时刻。';
+
+function generateAIReply(userMsg, round, exploredDims) {
+  const msg = userMsg.trim();
+
+  // Score adjustments based on content
+  if(msg.match(/不太会|不好意思|不擅长|内向|安静|一个人|独处|宅/)){scores.E=Math.max(0,scores.E-0.8);}
+  if(msg.match(/直接|热烈|表白|主动|大方|外向|热闹|朋友/)){scores.E+=0.8;}
+  if(msg.match(/空间|独立|自由|自己的|不用|各自|不需要/)){scores.X=Math.max(0,scores.X-0.8);}
+  if(msg.match(/黏|一起|陪|天天|时刻|想见|腻|离不开/)){scores.X+=0.8;}
+  if(msg.match(/慢|观察|确认|了解|顺其自然|慢慢|不着急/)){scores.P=Math.max(0,scores.P-0.8);}
+  if(msg.match(/快|冲动|确定|马上|不等|心动就|喜欢就/)){scores.P+=0.8;}
+  if(msg.match(/当场|说开|沟通|直说|讨论|表达|告诉/)){scores.C+=0.8;}
+  if(msg.match(/冷静|忍|不说|回避|消化|算了|冷战/)){scores.C=Math.max(0,scores.C-0.8);}
+
+  // End condition
+  const unexplored = ['E','C','X','P'].filter(d=>!exploredDims.includes(d));
+  if((round>=5 && unexplored.length<=1) || round>=7){
+    return {content:'我觉得我对你有了挺清晰的了解了。你的回答很真实，让我来帮你做个总结～',done:true,dim:null};
+  }
+
+  // === Core logic: generate reply based on WHAT the user actually said ===
+  let reply = '';
+
+  // Detect if answer is too short/vague → push for details
+  if(msg.length <= 4 || msg.match(/^(还行|都行|随便|不知道|一般|还好|都可以|没什么)$/)){
+    const pushbacks = [
+      `哈哈"${msg}"派。那我换个问法——上一次你因为一个人主动改变计划是什么时候？是什么让你愿意改的？`,
+      `嗯嗯，那具体一点呢？能给我举个最近的例子吗？比如上一次让你印象深的事？`,
+      `"${msg}"，我觉得你可能还没想到具体的。那换一个——如果现在有个人约你出去，你会因为什么理由答应？`
+    ];
+    reply = pushbacks[Math.floor(Math.random()*pushbacks.length)];
+    return {content:reply, done:false, dim:null};
+  }
+
+  // Extract key phrases from user input
+  const phrases = msg.match(/[\u4e00-\u9fa5]{2,6}/g) || [];
+  const keyDetail = phrases.length > 2 ? phrases[Math.floor(phrases.length/2)] : (phrases[0]||'');
+
+  // Detect specific content themes and follow up on THEM
+  // Theme: activities/hobbies mentioned
+  if(msg.match(/看书|阅读|读书|小说/)){
+    reply = `看书的时候喜欢去咖啡馆还是窝在家里？有人打扰你会烦吗？`;
+    exploredDims.push('E'); return {content:reply, done:false, dim:'E'};
+  }
+  if(msg.match(/电影|电视|剧|综艺|追剧/)){
+    reply = `${msg.includes('一个人')?"一个人看的时候最自在对吧？":"看的时候喜欢一个人还是找人一起？"}如果正看到高潮，喜欢的人突然说想见你，你会暂停去见还是看完再说？`;
+    exploredDims.push('X'); return {content:reply, done:false, dim:'X'};
+  }
+  if(msg.match(/旅行|旅游|出去玩|出门/)){
+    reply = `旅行的时候你是喜欢提前规划好每一步，还是走到哪算哪那种？如果是和喜欢的人一起旅行，你会更享受还是觉得有点累？`;
+    exploredDims.push('P'); return {content:reply, done:false, dim:'P'};
+  }
+  if(msg.match(/朋友|社交|聚会|吃饭|约/)){
+    reply = `那你和朋友在一起的时候通常是活跃气氛的那个，还是更喜欢安静听别人聊？如果喜欢的人也在场，你会表现不一样吗？`;
+    exploredDims.push('E'); return {content:reply, done:false, dim:'E'};
+  }
+  if(msg.match(/工作|加班|忙|上班|项目/)){
+    reply = `忙的时候如果喜欢的人找你聊天，你是会抽空回还是等忙完再说？对方会不会因此觉得你冷淡？你在意这个吗？`;
+    exploredDims.push('C'); return {content:reply, done:false, dim:'C'};
+  }
+
+  // Theme: relationship experiences
+  if(msg.match(/前任|分手|上一段|ex|之前/)){
+    reply = `那段关系里，让你最不舒服的是什么？是对方太黏了、太冷了、还是沟通上的问题？`;
+    exploredDims.push('X'); return {content:reply, done:false, dim:'X'};
+  }
+  if(msg.match(/吵架|生气|矛盾|不开心|冷战/)){
+    reply = `吵完之后你通常是先冷静一下再说，还是当场就要说清楚？你觉得哪种方式对你来说更舒服？`;
+    exploredDims.push('C'); return {content:reply, done:false, dim:'C'};
+  }
+  if(msg.match(/心动|喜欢|暗恋|crush|好感/)){
+    reply = `${keyDetail?`"${keyDetail}"——`:''}那种心动的感觉来了之后，你通常会怎么做？是会主动制造接触机会，还是默默关注等对方先靠近？`;
+    exploredDims.push('P'); return {content:reply, done:false, dim:'P'};
+  }
+  if(msg.match(/安全感|确定|稳定|踏实|承诺/)){
+    reply = `你说的安全感，具体来说是需要对方经常说"我在"这种话，还是更看行动上的稳定？比如对方每天固定时间联系你，和偶尔给你惊喜，哪个更让你安心？`;
+    exploredDims.push('X'); return {content:reply, done:false, dim:'X'};
+  }
+
+  // Theme: emotional preferences
+  if(msg.match(/慢慢|慢热|时间|不着急|观察/)){
+    reply = `慢热型的人通常是因为谨慎还是因为需要确认对方的心意？你觉得你是哪种？如果对方比你快很多，直接表白了，你会觉得惊喜还是有压力？`;
+    exploredDims.push('P'); return {content:reply, done:false, dim:'P'};
+  }
+  if(msg.match(/直接|坦诚|不藏|说出来|表达/)){
+    reply = `直接型！那如果对方是比较含蓄的人，你会主动去猜对方的心思，还是觉得"你不说我怎么知道"？`;
+    exploredDims.push('C'); return {content:reply, done:false, dim:'C'};
+  }
+  if(msg.match(/独立|自己|空间|自由|一个人也/)){
+    reply = `独立很好。那我好奇一下——如果你正享受一个人的周末，喜欢的人突然说"我想你了想见你"，你是开心地去见还是会有点"唉我的计划被打断了"的感觉？`;
+    exploredDims.push('X'); return {content:reply, done:false, dim:'X'};
+  }
+  if(msg.match(/陪伴|在一起|见面|黏|想见/)){
+    reply = `那如果对方因为工作连续一周只能发消息不能见面，你能接受吗？你会主动说"我想你"还是等对方先说？`;
+    exploredDims.push('E'); return {content:reply, done:false, dim:'E'};
+  }
+
+  // Fallback: pick up on whatever they said and dig deeper
+  if(keyDetail && keyDetail.length >= 2) {
+    const deepDigs = [
+      `你提到"${keyDetail}"——能多说一点吗？比如有没有具体的经历让你这么觉得的？`,
+      `"${keyDetail}"这个说法挺有意思。那如果反过来呢？如果对方和你相反，你能接受吗？`,
+      `嗯嗯，"${keyDetail}"。那我顺着问一下：在感情里遇到这种情况，你通常第一反应是什么？`,
+    ];
+    reply = deepDigs[Math.floor(Math.random()*deepDigs.length)];
+  } else {
+    // Last resort: scene-based question connected to unexplored dimension
+    const sceneQs = {
+      E: '对了我好奇一下，你觉得谈恋爱的时候，"说我爱你"这件事对你来说容易吗？还是更习惯用做事来表达？',
+      C: '突然想问：如果有人很久没回你消息，你是那种会直接打电话问的，还是等着对方来解释的？',
+      X: '那如果你正在家特别放松的时候，喜欢的人说"我现在就想见你"——你是开心还是有点想待着？',
+      P: '如果遇到一个感觉不错的人，你大概多久会确定"我想认真和ta在一起"？几天？几周？还是几个月？'
+    };
+    const dim = unexplored[0] || 'E';
+    reply = sceneQs[dim];
+    exploredDims.push(dim);
+    return {content:reply, done:false, dim:dim};
+  }
+
+  return {content:reply, done:false, dim:null};
+}
+const PROVINCE_CITY={'上海':['上海市'],'江苏':['南京','苏州','无锡'],'浙江':['杭州','宁波','温州'],'北京':['北京'],'广东':['广州','深圳'],'四川':['成都'],'湖北':['武汉'],'其他':['其他城市']};
+const MOCK_MATCH={score:'92',user:{nickname:'林小溪',age:23,city:'复旦大学',job:'新闻学院研二',bio:'热爱文字与镜头,记录校园的温柔瞬间',personality:{typeName:'细腻关怀型',scores:{E:8,C:7,X:6,P:6}},interests:['摄影','写作','咖啡','看展','江湾图书馆','猫']},reasons:['性格互补，恋爱光谱高度契合','共同兴趣：摄影、咖啡、看展','恋爱节奏相近，都喜欢慢慢来']};
+// v2: 本周推荐池（1-3 人，匹配前隐去姓名/头像/院系）
+const WEEKLY_POOL=[
+  {id:'w1',score:92,maskedTag:'本部 · 文科类研究生',ageRange:'23-25',personality:'细腻关怀型',interests:['摄影','写作','咖啡','看展','江湾图书馆','猫'],reasons:['你们的人格画像在「亲密节奏」一项有 87% 重合','共同兴趣：摄影、咖啡、看展','ta 的「情感表达」与你互补，对方更主动'],bothInterest:'你们都标注了「江湾图书馆三楼」是常去地点',revealed:{nickname:'林小溪',age:23,job:'新闻学院研二',bio:'热爱文字与镜头，记录校园的温柔瞬间',landmark:'江湾图书馆 · 三楼靠窗',wechat:'lin_xx_2024'}},
+  {id:'w2',score:85,maskedTag:'江湾 · 理工类硕士',ageRange:'24-26',personality:'理性深度型',interests:['编程','咖啡','播客','跑步','滑雪'],reasons:['你们都倾向「慢热理性」，恋爱节奏相近','共同兴趣：咖啡、播客','ta 的「沟通方式」与你高度一致'],bothInterest:'你们都听 Acquired 这档播客',revealed:{nickname:'周晓岸',age:25,job:'计算机学院博一',bio:'写代码，喝咖啡，偶尔上山',landmark:'第二教学楼 · 通宵自习室',wechat:'zhouxa_pod'}},
+  {id:'w3',score:78,maskedTag:'本部 · 艺术类研究生',ageRange:'22-24',personality:'热烈自由型',interests:['话剧','演唱会','旅行','烹饪','猫'],reasons:['ta 是「热烈外放」型，能带你打开新的体验','共同兴趣：话剧、猫','你们都给「恋爱中需要仪式感」打了高分'],bothInterest:'你们都看过去年的《暗恋桃花源》复旦专场',revealed:{nickname:'柳书晴',age:23,job:'艺术教育中心',bio:'我有十只猫和三个梦想',landmark:'相辉堂 · 后花园',wechat:'liu_qing_meow'}}
+];
+// 推荐池中每个候选人的"对方是否也对你心动"（决定双向通过）
+const POOL_LIKE_MAP={'w1':true,'w2':false,'w3':true};
+let myLikes={};  // 用户对推荐池的选择 {w1:'like'|'pass',...}
+const MOCK_ROOMS=[{_id:'ai-coach',nickname:'小念 · 恋爱助手',lastMsg:'有什么我能帮你的吗？',time:'',unread:0,isAI:true},{_id:'w1',nickname:'林小溪',lastMsg:'刚刚双向通过 · 还没开始聊',time:'刚刚',unread:1},{_id:'r2',nickname:'张思远',lastMsg:'那家咖啡店确实不错！',time:'昨天',unread:0},{_id:'r3',nickname:'陈乐乐',lastMsg:'哈哈哈太好笑了',time:'周一',unread:0}];
+const MOCK_MESSAGES={'ai-coach':[{content:'嗨！我是小念，你的专属恋爱助手。我能帮你：\n\n· 聊天不知道说什么？给你话题灵感\n· 约会策划——根据你们的兴趣推荐方案\n· 关系分析——帮你理解匹配度\n· 恋爱建议——基于你的性格给出方向\n\n有什么想聊的，直接问我就行！',sender:'other',time:''}],'w1':[{type:'system',content:'🎉 你和 林小溪 双向通过 — 现在可以聊天了'},{type:'meta',content:'契合度 92 · 细腻关怀型 · 共同点：江湾图书馆三楼'}],'w2':[{type:'system',content:'🎉 你和 周晓岸 双向通过 — 现在可以聊天了'},{type:'meta',content:'契合度 85 · 理性深度型 · 共同点：Acquired 播客'}],'w3':[{type:'system',content:'🎉 你和 柳书晴 双向通过 — 现在可以聊天了'},{type:'meta',content:'契合度 78 · 热烈自由型 · 共同点：《暗恋桃花源》复旦专场'}],'r2':[{type:'system',content:'你们已成功匹配！'},{content:'那家咖啡店确实不错！',sender:'other',time:'10:22'}],'r3':[{type:'system',content:'你们已成功匹配！'},{content:'哈哈哈太好笑了',sender:'other',time:'20:06'}]};
+// 微信解锁状态：'locked'｜'me-requested'（我点了对方还没点）｜'unlocked'（双方都点了）
+const WECHAT_UNLOCK={'w1':'locked','w2':'locked','w3':'locked'};
+// 演示用：对方是否会点解锁（w1 会，w2 不会，w3 会）
+const PEER_WILL_UNLOCK={'w1':true,'w2':false,'w3':true};
+const AI_SUGGESTIONS={casual:'好呀！正好想出去走走，哪个展？',deep:'很期待！一起看展应该能更了解彼此的审美',forward:'这是在约我吗？那我可要好好打扮一下了'};
+const TRAIT_OPTIONS=['温柔体贴','幽默风趣','上进心强','独立自主','有安全感','浪漫','理性','善于倾听','有责任心','开朗外向'];
+
+// ==================== TEST ACCOUNTS ====================
+const TEST_ACCOUNTS={
+  'test@m.fudan.edu.cn':{
+    password:'fudan2026',
+    profileData:{nickname:'测试同学',gender:'男',age:'24',height:'178',city:'上海市',job:'计算机学院研一',education:'硕士',bio:'代码与咖啡，偶尔弹琴',interests:['编程','咖啡','音乐','阅读','跑步','桌游']},
+    prefData:{gender:'女',ageMin:21,ageMax:28,heightMin:158,heightMax:175,city:'上海市',education:'本科',traits:['独立自主','幽默风趣','善于倾听'],dealbreakers:'抽烟'},
+    scores:{E:5,C:7,X:6,P:4},
+    personalityCode:'RATIONAL_DEEP'
+  }
+};
+
+// ==================== STATE ====================
+let currentPage='login',obStep='method',currentQuestion=0,scores={E:0,C:0,X:0,P:0};
+let aiChatIndex=0,aiChatMessages=[],resultPersonality=null;
+let profileData={nickname:'',gender:'',age:'',height:'',city:'',job:'',education:'',bio:'',interests:[]};
+let prefData={gender:'',ageMin:20,ageMax:35,heightMin:155,heightMax:185,city:'',education:'',traits:[],dealbreakers:''};
+let currentRoomId=null,liked=false,isLoggedIn=false,matchState='matched';
+
+// ==================== LOGIN（v2: 双 tab + 邮箱验证码 + 手机号绑定）====================
+let loginPendingEmail='';
+let loginCodeTimer=null;
+let authMode='login'; // 'login' or 'register'
+function switchAuthTab(mode){
+  authMode=mode;
+  const lTab=document.getElementById('auth-tab-login');
+  const rTab=document.getElementById('auth-tab-register');
+  const lMode=document.getElementById('auth-mode-login');
+  const rMode=document.getElementById('auth-mode-register');
+  if(mode==='login'){
+    lTab.style.cssText='flex:1;text-align:center;padding:12px 0;font-size:15px;font-weight:600;color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-1px;cursor:pointer;letter-spacing:0.5px;';
+    rTab.style.cssText='flex:1;text-align:center;padding:12px 0;font-size:15px;font-weight:500;color:var(--text-tertiary);cursor:pointer;letter-spacing:0.5px;';
+    lMode.style.display='block';rMode.style.display='none';
+  }else{
+    rTab.style.cssText='flex:1;text-align:center;padding:12px 0;font-size:15px;font-weight:600;color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-1px;cursor:pointer;letter-spacing:0.5px;';
+    lTab.style.cssText='flex:1;text-align:center;padding:12px 0;font-size:15px;font-weight:500;color:var(--text-tertiary);cursor:pointer;letter-spacing:0.5px;';
+    rMode.style.display='block';lMode.style.display='none';
+    showLoginStage('email');
+  }
+}
+// 登录：邮箱 + 密码
+function loginWithPassword(){
+  const email=document.getElementById('login-direct-email').value.trim();
+  const password=document.getElementById('login-direct-password').value;
+  const errEl=document.getElementById('login-direct-error');
+  errEl.style.display='none';
+  if(!email){errEl.textContent='请输入邮箱';errEl.style.display='block';return;}
+  if(!/@(m\.)?fudan\.edu\.cn$/.test(email)){errEl.textContent='请使用 @m.fudan.edu.cn 或 @fudan.edu.cn 邮箱';errEl.style.display='block';return;}
+  if(!password){errEl.textContent='请输入密码';errEl.style.display='block';return;}
+  const account=TEST_ACCOUNTS[email];
+  if(!account){errEl.innerHTML='该邮箱未注册，请先 <span style="text-decoration:underline;cursor:pointer;font-weight:500;" onclick="switchAuthTab(\'register\')">注册新账号</span>';errEl.style.display='block';return;}
+  if(account.password!==password){errEl.textContent='邮箱或密码错误';errEl.style.display='block';return;}
+  profileData={...account.profileData};
+  prefData={...account.prefData};
+  scores={...account.scores};
+  resultPersonality={code:account.personalityCode,...PERSONALITY_TYPES[account.personalityCode]};
+  isLoggedIn=true;liked=false;matchState='matched';myLikes={};
+  navigateTo('discover');
+}
+function showDirectLoginStage(){/* 兼容旧调用 */}
+function showLoginStage(stage){
+  ['email','code','password'].forEach(s=>{
+    const el=document.getElementById('login-stage-'+s);
+    if(el)el.style.display=(s===stage?'block':'none');
+  });
+}
+function resetLoginEmail(){
+  loginPendingEmail='';
+  if(loginCodeTimer){clearInterval(loginCodeTimer);loginCodeTimer=null;}
+  showLoginStage('email');
+}
+function sendLoginCode(){
+  const email=document.getElementById('login-email').value.trim();
+  const errEl=document.getElementById('login-error');
+  errEl.style.display='none';
+  if(!email){errEl.textContent='请输入邮箱';errEl.style.display='block';return;}
+  if(!/@(m\.)?fudan\.edu\.cn$/.test(email)){errEl.textContent='仅接受 @m.fudan.edu.cn 或 @fudan.edu.cn 邮箱';errEl.style.display='block';return;}
+  loginPendingEmail=email;
+  document.getElementById('login-email-display').textContent=email;
+  showLoginStage('code');
+  // 60s 倒计时
+  let s=60;const tEl=document.getElementById('login-code-timer');
+  tEl.textContent=s+' 秒后可重发';
+  if(loginCodeTimer)clearInterval(loginCodeTimer);
+  loginCodeTimer=setInterval(()=>{s--;if(s<=0){clearInterval(loginCodeTimer);loginCodeTimer=null;tEl.innerHTML='<span style="color:var(--accent);cursor:pointer;text-decoration:underline;" onclick="sendLoginCode()">重新发送</span>';}else{tEl.textContent=s+' 秒后可重发';}},1000);
+}
+function verifyLoginCode(){
+  const code=document.getElementById('login-code').value.trim();
+  const errEl=document.getElementById('login-code-error');
+  errEl.style.display='none';
+  if(code!=='123456'){errEl.textContent='验证码错误（演示密码：123456）';errEl.style.display='block';return;}
+  // 注册流：邮箱已存在则提示去登录；否则进手机号绑定
+  if(TEST_ACCOUNTS[loginPendingEmail]){
+    errEl.innerHTML='该邮箱已注册，请 <span style="text-decoration:underline;cursor:pointer;font-weight:500;" onclick="switchAuthTab(\'login\')">直接登录</span>';
+    errEl.style.display='block';return;
+  }
+  // 重置密码输入和校验状态
+  const pwEl=document.getElementById('register-password');
+  const pwcEl=document.getElementById('register-password-confirm');
+  if(pwEl)pwEl.value='';
+  if(pwcEl)pwcEl.value='';
+  showLoginStage('password');
+  updatePasswordChecks();
+}
+function checkPasswordRules(){
+  const pw=document.getElementById('register-password').value;
+  const pwc=document.getElementById('register-password-confirm').value;
+  return {
+    length:pw.length>=8,
+    letter:/[a-zA-Z]/.test(pw),
+    digit:/\d/.test(pw),
+    match:pw.length>0&&pw===pwc
+  };
+}
+function updatePasswordChecks(){
+  const rules=checkPasswordRules();
+  document.querySelectorAll('#register-password-checks .pw-check').forEach(el=>{
+    const rule=el.dataset.rule;
+    if(rules[rule]){
+      el.classList.add('ok');
+      el.querySelector('.pw-check-icon').textContent='✓';
+    }else{
+      el.classList.remove('ok');
+      el.querySelector('.pw-check-icon').textContent='○';
+    }
+  });
+  // 隐藏旧的错误提示
+  const errEl=document.getElementById('register-password-error');
+  if(errEl)errEl.style.display='none';
+  // 全部通过才解锁按钮
+  const allOk=Object.values(rules).every(Boolean);
+  const btn=document.getElementById('register-password-btn');
+  if(btn){
+    if(allOk){btn.style.opacity='1';btn.style.pointerEvents='auto';}
+    else{btn.style.opacity='0.4';btn.style.pointerEvents='none';}
+  }
+}
+function setPassword(){
+  const pw=document.getElementById('register-password').value;
+  const pwc=document.getElementById('register-password-confirm').value;
+  const errEl=document.getElementById('register-password-error');
+  errEl.style.display='none';
+  if(pw.length<8){errEl.textContent='密码至少 8 位';errEl.style.display='block';return;}
+  if(!/[a-zA-Z]/.test(pw)||!/\d/.test(pw)){errEl.textContent='密码需要同时包含字母和数字';errEl.style.display='block';return;}
+  if(pw!==pwc){errEl.textContent='两次密码不一致';errEl.style.display='block';return;}
+  // 把新账号写入 TEST_ACCOUNTS（演示用 · 真实环境写后端）
+  TEST_ACCOUNTS[loginPendingEmail]={
+    password:pw,
+    profileData:{nickname:'',gender:'',age:'',height:'',city:'',job:'',education:'',bio:'',interests:[]},
+    prefData:{gender:'',ageMin:20,ageMax:35,heightMin:155,heightMax:185,city:'',education:'',traits:[],dealbreakers:''},
+    scores:{E:0,C:0,X:0,P:0},
+    personalityCode:null
+  };
+  // 清空上一次 demo / 上一个账号的残留 state，确保新人引导从第 0 步开始
+  obStep='method';
+  currentQuestion=0;
+  scores={E:0,C:0,X:0,P:0};
+  resultPersonality=null;
+  aiChatIndex=0;
+  aiChatMessages=[];
+  if(typeof aiRound!=='undefined')aiRound=0;
+  profileData={nickname:'',gender:'',age:'',height:'',city:'',job:'',education:'',bio:'',interests:[]};
+  prefData={gender:'',ageMin:20,ageMax:35,heightMin:155,heightMax:185,city:'',education:'',traits:[],dealbreakers:''};
+  myLikes={};liked=false;matchState='matched';
+  isLoggedIn=false;
+  navigateTo('onboarding');
+}
+
+// ==================== NAVIGATION ====================
+function navigateTo(page){document.querySelectorAll('.page-view').forEach(p=>p.classList.remove('active'));document.getElementById(page+'-page').classList.add('active');currentPage=page;if(page==='onboarding')renderOnboarding();if(page==='discover')renderDiscover();if(page==='chat')renderChatList();if(page==='profile')renderProfile();if(page==='trivia')renderTrivia();if(page==='login'){switchAuthTab('login');showLoginStage('email');}if(page==='subscribe')renderSubscribe();if(page==='icebreak')renderIcebreak();}
+
+// ==================== v2: DEMO SCENE SWITCHER ====================
+function demoGoto(scene){
+  if(scene==='login'){ navigateTo('login'); }
+  else if(scene==='register'){ navigateTo('login'); switchAuthTab('register'); showLoginStage('email'); }
+  else if(scene==='trivia'){ triviaState={step:0,answers:[],canteen:null}; navigateTo('trivia'); }
+  else if(scene==='card'){
+    scores={E:8,C:5,X:7,P:6};
+    resultPersonality={code:'WARM_STEADY',...PERSONALITY_TYPES['WARM_STEADY']};
+    obStep='result'; navigateTo('onboarding');
+  }
+  else if(scene==='pool'){ myLikes={}; matchState='matched'; navigateTo('discover'); }
+  else if(scene==='matched'){
+    // 直接跳到双向通过页（伪造出选择历史）
+    myLikes={'w1':'like','w2':'pass','w3':'pass'};
+    matchState='matched'; navigateTo('discover');
+  }
+  else if(scene==='unmatched'){ matchState='unmatched'; navigateTo('discover'); }
+  else if(scene==='chatroom'){ enterRoom('w1','林小溪'); }
+  else if(scene==='subscribe'){ navigateTo('subscribe'); }
+}
+
+// ==================== v2: ICEBREAK (P0.4) ====================
+let icebreakTargetId='w1';
+const ICEBREAK_TEMPLATES={
+  'w1':[
+    {topic:'江湾图书馆三楼',line:'听说你也常坐江湾三楼靠窗，那边下午 4 点的光特别好 —— 你最近在那儿读什么书？',why:'你们都标了「江湾图书馆三楼」是常去地点，是最自然的开场'},
+    {topic:'最近的展',line:'我下周想去看那个新闻摄影联展，你之前发过类似的内容 —— 有推荐吗？',why:'共同兴趣「看展」+「摄影」，是低压邀请'},
+    {topic:'念念测试',line:'我们的"细腻关怀型"重合度 87%，但据说差异点更有意思 —— 你怎么看 ta 给的这个判断？',why:'人格识别是你们认识的契机，回到它会让对话有故事感'}
+  ],
+  'w2':[
+    {topic:'共同的播客',line:'我也在追 Acquired，最近那期讲 NVIDIA 的 8 小时听完了吗？',why:'你们都听这档播客，有自然话题'},
+    {topic:'自习地点',line:'第二教学楼通宵自习室那边凌晨 2 点是你最熟悉的时段吧 —— 我下周想试试。',why:'对方常去地点，可以约同地'},
+    {topic:'人格反差',line:'你的"理性深度"和我重合度 79%，但你的「亲密节奏」比我快 —— 你觉得我们的差异在哪？',why:'让对方说自己，是 dating 里最被验证的开场之一'}
+  ],
+  'w3':[
+    {topic:'《暗恋桃花源》',line:'你也看过去年那场吗？我记得江滨饰演的导演那段戏 —— 你最喜欢哪一场？',why:'共同观演记忆，瞬间拉近'},
+    {topic:'猫',line:'你说有十只猫和三个梦想 —— 那十只都是真的还是猫人格化的朋友？',why:'对方 bio 中的钩子，回应它显得你认真看了'},
+    {topic:'相辉堂后花园',line:'相辉堂后花园四月那边丁香开起来真的很 surreal，你有最爱的角度吗？',why:'对方常去地点 + 季节性话题'}
+  ]
+};
+function enterIcebreak(targetId){
+  icebreakTargetId=targetId||'w1';
+  navigateTo('icebreak');
+}
+function renderIcebreak(){
+  const p=WEEKLY_POOL.find(x=>x.id===icebreakTargetId)||WEEKLY_POOL[0];
+  const r=p.revealed;
+  const topics=ICEBREAK_TEMPLATES[icebreakTargetId]||ICEBREAK_TEMPLATES['w1'];
+  const b=document.getElementById('icebreak-body');
+  b.innerHTML=`<div class="animate-in" style="padding:8px 0;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px 14px;background:linear-gradient(135deg,var(--accent-light),var(--purple-light));border-radius:12px;">
+      <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;">${r.nickname[0]}</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:600;color:var(--text-primary);">和 ${r.nickname} 的破冰</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">基于双方人格 + 共同兴趣 · AI 生成 3 个话题</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-tertiary);letter-spacing:1px;margin-bottom:10px;padding:0 4px;">⚡ 选一个话题作为开场（建议而非代发）</div>
+    ${topics.map((t,i)=>`<div class="card" style="padding:14px 16px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;">话题 ${i+1} · ${t.topic.toUpperCase()}</span>
+        <button class="share-btn" style="padding:5px 12px;font-size:11px;" onclick="copyIcebreak(${i})">📋 复制</button>
+      </div>
+      <div style="font-size:14px;color:var(--text-primary);line-height:1.65;font-family:Georgia,var(--font-sans);margin-bottom:10px;padding:10px 12px;background:var(--bg-subtle);border-radius:8px;">"${t.line}"</div>
+      <div style="font-size:11px;color:var(--text-tertiary);line-height:1.5;"><span style="color:var(--accent);">为什么 →</span> ${t.why}</div>
+    </div>`).join('')}
+    <div style="margin-top:18px;padding:14px 16px;background:#0aae5a08;border:1px solid #0aae5a40;border-radius:12px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="font-size:24px;">💬</span>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;color:#0a8848;">复制后跳转到微信继续</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;">ta 的微信号已为你复制：${r.wechat}</div>
+        </div>
+      </div>
+      <button class="btn-primary" style="background:#0aae5a;padding:11px;" onclick="jumpToWechat()">打开微信添加 ta</button>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:14px;line-height:1.6;">
+      话题是建议，不是代发<br>
+      <span style="color:var(--text-placeholder);">真实的对话才能让 ta 看到你</span>
+    </div>
+  </div>`;
+}
+function copyIcebreak(idx){
+  const topics=ICEBREAK_TEMPLATES[icebreakTargetId]||ICEBREAK_TEMPLATES['w1'];
+  const txt=topics[idx].line;
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).catch(()=>{});}
+  alert('已复制：\n\n'+txt);
+}
+function jumpToWechat(){
+  alert('演示：在真实环境会跳转 weixin:// 协议，自动复制对方微信号');
+}
+
+// ==================== v2: SUBSCRIBE (P0.6 公众号订阅) ====================
+function renderSubscribe(){
+  const b=document.getElementById('subscribe-body');
+  b.innerHTML=`<div class="animate-in" style="padding:8px 0;">
+    <div style="text-align:center;padding:18px 0 12px;">
+      <div style="font-size:42px;margin-bottom:8px;">📬</div>
+      <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.5px;color:var(--text-primary);">关注「念念」公众号</h2>
+      <p style="font-size:13px;color:var(--text-secondary);margin-top:8px;line-height:1.6;padding:0 20px;">H5 没法主动推送 —— 关注公众号后<br>关键消息会准时到达你的微信</p>
+    </div>
+    <div style="background:linear-gradient(180deg,#fff 0%,#fef9f5 100%);border:1px solid var(--border-default);border-radius:14px;padding:24px 20px;margin:14px 0;text-align:center;">
+      <div style="width:180px;height:180px;margin:0 auto 12px;background:#fff;border:1px solid var(--border-default);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:12px;">
+        <svg viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" style="width:100%;height:100%;">
+          <rect width="25" height="25" fill="#fff"/>
+          <g fill="#1a1a1a">
+            <rect x="0" y="0" width="7" height="7"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3"/>
+            <rect x="18" y="0" width="7" height="7"/><rect x="19" y="1" width="5" height="5" fill="#fff"/><rect x="20" y="2" width="3" height="3"/>
+            <rect x="0" y="18" width="7" height="7"/><rect x="1" y="19" width="5" height="5" fill="#fff"/><rect x="2" y="20" width="3" height="3"/>
+            <rect x="9" y="2" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/>
+            <rect x="8" y="8" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/>
+            <rect x="9" y="10" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/>
+            <rect x="8" y="12" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="16" y="14" width="1" height="1"/>
+            <rect x="17" y="12" width="1" height="1"/><rect x="19" y="13" width="1" height="1"/><rect x="21" y="11" width="1" height="1"/><rect x="23" y="13" width="1" height="1"/>
+            <rect x="9" y="14" width="1" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/>
+            <rect x="9" y="16" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="19" y="16" width="1" height="1"/><rect x="21" y="18" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/>
+            <rect x="10" y="19" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="14" y="22" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/><rect x="22" y="22" width="1" height="1"/>
+            <rect x="9" y="22" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="13" y="22" width="1" height="1"/><rect x="15" y="23" width="1" height="1"/><rect x="17" y="22" width="1" height="1"/><rect x="19" y="23" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="23" y="22" width="1" height="1"/>
+          </g>
+        </svg>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">长按图片 → 识别二维码关注</div>
+      <div style="font-size:11px;color:var(--text-tertiary);">公众号：复旦念念 NianNian</div>
+    </div>
+    <div style="font-size:12px;color:var(--text-tertiary);letter-spacing:1px;padding:18px 4px 8px;">关注后你会收到</div>
+    ${[
+      {emoji:'📅',title:'每周四 21:00 · 揭晓推送',sub:'本周推荐已生成，点击查看'},
+      {emoji:'❤',title:'双向通过通知',sub:'有人也对你心动了，立即查看'},
+      {emoji:'✉',title:'未匹配安抚信',sub:'本周推荐池分析 + 下周建议'},
+      {emoji:'📰',title:'复旦恋爱日记',sub:'每周一篇匿名情感投稿（内容号）'}
+    ].map(it=>`<div class="card" style="padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px;">
+      <span style="font-size:24px;">${it.emoji}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${it.title}</div>
+        <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;line-height:1.5;">${it.sub}</div>
+      </div>
+    </div>`).join('')}
+    <div style="margin-top:14px;padding:12px 14px;background:var(--bg-subtle);border-radius:10px;font-size:11px;color:var(--text-tertiary);line-height:1.6;text-align:center;">
+      不关注也能正常使用念念<br>
+      但你会错过周四 21:00 的揭晓推送
+    </div>
+  </div>`;
+}
+
+// ==================== v2: TRIVIA (P1.4) ====================
+const TRIVIA_QUESTIONS=[
+  {q:'晚上 9 点，明天 deadline 还没动，你的食堂选择是？',options:[
+    {emoji:'🍜',text:'北区食堂二楼酸菜面，热热的让人想哭',c:'north'},
+    {emoji:'☕',text:'旦苑咖啡续命套餐，再战三小时',c:'danyuan'},
+    {emoji:'🍱',text:'南区食堂一楼最快的那家，不挑',c:'south'},
+    {emoji:'🥘',text:'江湾自取一份盖浇饭回宿舍吃',c:'jiangwan'}
+  ]},
+  {q:'喜欢的人发了一条朋友圈，你会？',options:[
+    {emoji:'👀',text:'反复看八遍，但绝不点赞',c:'jiangwan'},
+    {emoji:'💬',text:'认真想一句不尬的评论再发出去',c:'danyuan'},
+    {emoji:'❤️',text:'第一时间点赞，正常表达',c:'south'},
+    {emoji:'📱',text:'立刻给 ta 发一个相关的梗',c:'north'}
+  ]},
+  {q:'第一次约会去哪？',options:[
+    {emoji:'🌳',text:'本部相辉堂前面的草坪坐着',c:'south'},
+    {emoji:'📚',text:'江湾图书馆三楼并排看书',c:'jiangwan'},
+    {emoji:'🎨',text:'去看个不那么火的展',c:'danyuan'},
+    {emoji:'🍢',text:'政肃路撸串，喝点小酒',c:'north'}
+  ]},
+  {q:'吵架的时候你的反应是？',options:[
+    {emoji:'🤐',text:'冷战三天，但其实一直在等 ta 来找我',c:'jiangwan'},
+    {emoji:'🗣',text:'必须当场说清楚，不过夜',c:'north'},
+    {emoji:'📝',text:'写一段话发过去，比说话清楚',c:'danyuan'},
+    {emoji:'😊',text:'先各退一步，想想是不是误会',c:'south'}
+  ]},
+  {q:'你理想中的恋爱关系更像？',options:[
+    {emoji:'🌊',text:'江湾的雨夜，安静、绵长、有秘密',c:'jiangwan'},
+    {emoji:'🌅',text:'相辉堂前的清晨，平淡、稳定、踏实',c:'south'},
+    {emoji:'🎆',text:'光华楼楼顶的烟火，热烈、短暂、值得',c:'north'},
+    {emoji:'🕯',text:'文图自习室的灯光，专注、深度、互相成就',c:'danyuan'}
+  ]}
+];
+const CANTEEN_TYPES={
+  'north':{name:'北区食堂',emoji:'🍜',tagline:'热闹·真诚·人间烟火',desc:'你是那种把"我饿了"等同于"我想你了"的人。爱意藏在外卖、热汤、政肃路的一根烤串里。直接、滚烫、毫无保留——你恋爱里的所有细节都是热的。'},
+  'south':{name:'南区食堂',emoji:'🍱',tagline:'稳定·踏实·细水长流',desc:'你是相辉堂前的那种平稳。不轰轰烈烈，但每天都在。你不擅长惊喜，但你擅长 365 天都不让对方失望——这件事比惊喜重要一万倍。'},
+  'danyuan':{name:'旦苑咖啡',emoji:'☕',tagline:'文艺·深度·有点距离感',desc:'你的爱意是写出来的，不是说出来的。你需要时间、需要语境、需要对方读得懂你的沉默。慢热是表象，深度是底色——遇到对的人你会让 ta 很安全。'},
+  'jiangwan':{name:'江湾食堂',emoji:'🌧',tagline:'安静·细腻·会想很多',desc:'你像江湾的雨夜——表面平静，里面起伏。你把心动藏到很深的地方，等对方主动来找。你不缺爱的能力，缺的只是被看见的运气。'}
+};
+let triviaState={step:0,answers:[],canteen:null};
+
+function renderTrivia(){
+  const b=document.getElementById('trivia-body');
+  if(triviaState.step===0){
+    b.innerHTML=`
+      <div class="trivia-cover animate-in">
+        <h3>测测你的恋爱人格属于复旦哪个食堂？</h3>
+        <p>你恋爱时的样子，可能藏在你常去的那个食堂里。<br>5 道题，3 分钟，结果保证有点意思。</p>
+        <div class="meta"><span>5 道题</span><span>不用注册</span><span>结果可保存</span></div>
+      </div>
+      <button class="btn-primary" onclick="triviaState.step=1;renderTrivia()">开始测试</button>
+      <div style="text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:18px;line-height:1.7;">
+        复旦人格学 · 双周更新一期<br>
+        下一期预告：测测你是哪首校歌歌词里的人 🎵
+      </div>
+    `;
+  } else if(triviaState.step<=TRIVIA_QUESTIONS.length){
+    const idx=triviaState.step-1;
+    const q=TRIVIA_QUESTIONS[idx];
+    let progress='';
+    for(let i=0;i<TRIVIA_QUESTIONS.length;i++){
+      progress+=`<div class="trivia-progress-dot ${i<triviaState.step?'done':''}"></div>`;
+    }
+    b.innerHTML=`
+      <div class="trivia-progress">${progress}</div>
+      <div class="animate-in">
+        <div style="font-size:11px;color:var(--text-tertiary);letter-spacing:1px;margin-bottom:6px;">第 ${triviaState.step} / ${TRIVIA_QUESTIONS.length} 题</div>
+        <div class="trivia-q">${q.question||q.q}</div>
+        ${q.options.map((o,i)=>`<div class="trivia-opt" onclick="triviaAnswer(${i})"><span class="emoji">${o.emoji}</span><span class="text">${o.text}</span></div>`).join('')}
+      </div>
+    `;
+  } else {
+    // result
+    const c=triviaState.canteen;
+    const t=CANTEEN_TYPES[c];
+    b.innerHTML=`
+      <div class="animate-in">
+        <div style="text-align:center;font-size:11px;color:var(--text-tertiary);letter-spacing:2px;margin-bottom:8px;">你的恋爱人格食堂</div>
+        <div class="trivia-result-canteen">
+          <div class="canteen-emoji">${t.emoji}</div>
+          <h3>${t.name}</h3>
+          <div class="tagline">${t.tagline}</div>
+          <div class="desc">${t.desc}</div>
+        </div>
+        <div class="share-row">
+          <button class="share-btn">📷 保存图片</button>
+          <button class="share-btn">↗ 分享给朋友</button>
+        </div>
+        <div class="trivia-cta" onclick="navigateTo('login')" style="cursor:pointer;">
+          <div class="cta-title">想被算法找到那个对的人？</div>
+          <div class="cta-sub">5 分钟 AI 深度对话，复旦邮箱即可参与本周匹配</div>
+        </div>
+        <div style="text-align:center;margin-top:14px;">
+          <span style="font-size:11px;color:var(--text-tertiary);cursor:pointer;" onclick="triviaState={step:0,answers:[],canteen:null};renderTrivia()">重新测一次 ↻</span>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function triviaAnswer(optIdx){
+  const q=TRIVIA_QUESTIONS[triviaState.step-1];
+  triviaState.answers.push(q.options[optIdx].c);
+  triviaState.step++;
+  if(triviaState.step>TRIVIA_QUESTIONS.length){
+    // tally
+    const counts={};
+    triviaState.answers.forEach(c=>counts[c]=(counts[c]||0)+1);
+    triviaState.canteen=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+  }
+  renderTrivia();
+}
+function switchTab(tab){navigateTo(tab);}
+function updateAgeRange(){document.getElementById('age-range-text').textContent=prefData.ageMin+' - '+prefData.ageMax+' 岁';const f=document.getElementById('age-fill');if(f){f.style.left=((prefData.ageMin-18)/42*100)+'%';f.style.right=(100-(prefData.ageMax-18)/42*100)+'%';}}
+function updateHeightRange(){document.getElementById('height-range-text').textContent=prefData.heightMin+' - '+prefData.heightMax+' cm';const f=document.getElementById('height-fill');if(f){f.style.left=((prefData.heightMin-140)/70*100)+'%';f.style.right=(100-(prefData.heightMax-140)/70*100)+'%';}}
+function initProvinceSelects(){['pf-province','pref-province'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const first=el.options[0]?el.options[0].textContent:'省份';el.innerHTML=`<option value="">${first}</option>`;Object.keys(PROVINCE_CITY).forEach(p=>{el.innerHTML+=`<option value="${p}">${p}</option>`;});});}
+function updateCityOptions(pid,cid){const p=document.getElementById(pid).value;const c=document.getElementById(cid);c.innerHTML='<option value="">城市</option>';if(p&&PROVINCE_CITY[p]){PROVINCE_CITY[p].forEach(city=>{c.innerHTML+=`<option value="${city}">${city}</option>`;});if(PROVINCE_CITY[p].length===1)c.value=PROVINCE_CITY[p][0];}}
+
+// ==================== ONBOARDING ====================
+function renderOnboarding(){const h=document.getElementById('ob-header');const b=document.getElementById('ob-body');const t=document.getElementById('ob-step-text');if(obStep==='method'){h.style.display='none';b.innerHTML=`<div style="padding:60px 24px 0;" class="animate-in"><div class="page-title" style="white-space:pre-line;margin-bottom:8px;">了解你的\n恋爱性格</div><p class="page-subtitle">选择一种方式开始探索</p><div style="margin-top:32px;"><div class="method-card" onclick="selectMethod('quiz')"><div class="method-icon" style="background:var(--accent-light);">&#128221;</div><div style="flex:1;"><div style="font-size:14px;font-weight:var(--fw-semibold);color:var(--text-primary);">16道性格测试</div><div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">快速精准，约3分钟</div></div><span style="color:var(--text-placeholder);">&#8250;</span></div><div class="method-card" onclick="selectMethod('ai')"><div class="method-icon" style="background:var(--purple-light);">&#128172;</div><div style="flex:1;"><div style="font-size:14px;font-weight:var(--fw-semibold);color:var(--text-primary);">AI深度对话</div><div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">和小念聊聊天，更有温度</div></div><span style="color:var(--text-placeholder);">&#8250;</span></div></div></div>`;}
+else if(obStep==='quiz'){h.style.display='flex';t.textContent=`性格测试 ${currentQuestion+1}/16`;const q=QUIZ_QUESTIONS[currentQuestion];b.innerHTML=`<div style="padding:0 24px;" class="animate-in"><div class="progress-bar" style="margin-bottom:24px;"><div class="progress-fill" style="width:${(currentQuestion/16)*100}%"></div></div><div style="font-size:17px;font-weight:var(--fw-semibold);color:var(--text-primary);line-height:1.5;margin-bottom:24px;letter-spacing:-0.3px;">${q.question}</div><div>${q.options.map((opt,i)=>`<div class="option-item" onclick="selectQuizOption('${q.dimension}',${opt.score})"><div class="option-index">${['A','B','C','D'][i]}</div><span class="option-text">${opt.text}</span></div>`).join('')}</div></div>`;}
+else if(obStep==='ai-chat'){h.style.display='flex';t.textContent='AI对话分析';renderAIChat();}
+else if(obStep==='result'){h.style.display='flex';t.textContent='你的恋爱性格';renderResult();}
+else if(obStep==='profile'){h.style.display='flex';t.textContent='完善资料';renderProfileForm();}
+else if(obStep==='preferences'){h.style.display='flex';t.textContent='择偶偏好';renderPreferencesForm();}}
+
+function selectMethod(m){if(m==='quiz'){obStep='quiz';currentQuestion=0;scores={E:0,C:0,X:0,P:0};}else{obStep='ai-chat';aiChatIndex=0;aiChatMessages=[];}renderOnboarding();}
+function selectQuizOption(dim,score){scores[dim]+=score;currentQuestion++;if(currentQuestion>=16){calculateResult();obStep='result';}renderOnboarding();}
+function calculateResult(){let best=null,bestD=Infinity;Object.entries(PERSONALITY_TYPES).forEach(([code,type])=>{const d=Math.sqrt(Math.pow(scores.E-type.center[0],2)+Math.pow(scores.C-type.center[1],2)+Math.pow(scores.X-type.center[2],2)+Math.pow(scores.P-type.center[3],2));if(d<bestD){bestD=d;best=code;}});resultPersonality={code:best,...PERSONALITY_TYPES[best]};}
+
+// ==================== v2: 复旦地标 / 校园偏好 ====================
+const FUDAN_PREFS_QUESTIONS=[
+  {
+    key:'belonging',
+    title:'在复旦，哪个地方让你最有归属感？',
+    sub:'单选 · 想象你周末没事，会本能去的那一个',
+    multi:false,
+    options:[
+      {emoji:'📚',label:'江湾图书馆三楼靠窗',sub:'下午 4 点的光，是这个学校的灵魂'},
+      {emoji:'🌳',label:'相辉堂前的大草坪',sub:'阳光好就摊开野餐布的那种 vibe'},
+      {emoji:'☕',label:'旦苑咖啡',sub:'写不动论文就来这儿续命'},
+      {emoji:'🌸',label:'本部燕园',sub:'四季不同 · 樱花 / 丁香 / 银杏'},
+      {emoji:'📖',label:'文图自习室',sub:'刷题到通宵 · 最有学生气的角落'},
+      {emoji:'🏃',label:'操场跑道',sub:'晚 8 点的固定五公里'},
+      {emoji:'🍜',label:'北区食堂 + 政肃路一带',sub:'吃饭 + 撸串 + 烟火气'},
+      {emoji:'🎭',label:'艺术教育中心',sub:'话剧 / 看展 / 偶尔排练'},
+      {emoji:'🌧',label:'江湾雨夜的环湖路',sub:'安静到能听到自己'},
+      {emoji:'🌌',label:'光华楼附近 · 入夜后',sub:'城市感 · 像在拍电影'}
+    ]
+  },
+  {
+    key:'wishlist',
+    title:'有什么复旦的地方，是你一直想去但还没去过的？',
+    sub:'单选 · 「想去未去」更说明你是谁',
+    multi:false,
+    options:[
+      {emoji:'🏛',label:'光华楼顶层 · 看一次凌晨的城市',sub:'一直说要去，从来没成行'},
+      {emoji:'🎬',label:'3108 教室 · 听一场学生组织活动',sub:'传说中的学生文化现场'},
+      {emoji:'🌃',label:'相辉堂月夜 · 跨年那一晚',sub:'朋友圈刷过、自己没站在过'},
+      {emoji:'🏊',label:'江湾游泳馆 · 早上 7 点的池子',sub:'听说很安静'},
+      {emoji:'📚',label:'李兆基图书馆 · 一直没找到我的位置',sub:'本部最美的那一栋'},
+      {emoji:'🌸',label:'本部燕园 · 丁香开的那一周',sub:'每年都错过，今年想准时去'},
+      {emoji:'🚲',label:'江湾环湖路 · 骑车绕一整圈',sub:'每次都说"下次"'},
+      {emoji:'🎨',label:'艺术教育中心 · 一场不那么火的展',sub:'一直想去看看'},
+      {emoji:'🍵',label:'政肃路某家店 · 听说很有故事',sub:'听人提过，没找到那家'},
+      {emoji:'🌌',label:'毕业前的最后一次相辉堂草坪',sub:'听起来矫情但其实很想'}
+    ]
+  },
+  {
+    key:'dream_date',
+    title:'如果给你一次完美的复旦约会，你会选？',
+    sub:'单选 · 不需要花钱多，只要够"复旦"',
+    multi:false,
+    options:[
+      {emoji:'📚',label:'同坐江湾三楼 · 各看各的书 · 抬头对视',sub:'安静的并存，比聊天更亲密'},
+      {emoji:'🚶',label:'本部燕园散步 · 找一棵银杏坐着',sub:'话题随风出现 · 不刻意'},
+      {emoji:'🍢',label:'政肃路撸串 · 喝一点 · 聊一点',sub:'最不装的那种约会'},
+      {emoji:'☕',label:'旦苑咖啡馆 · 聊到关门',sub:'两杯美式撑两小时'},
+      {emoji:'🎭',label:'艺术教育中心一起看场话剧',sub:'结束后慢慢走回去'},
+      {emoji:'🏃',label:'操场跑步 · 一圈快一圈慢',sub:'用呼吸和速度匹配彼此'},
+      {emoji:'🌌',label:'光华楼附近夜游 · 边走边讲故事',sub:'走累了找台阶坐'},
+      {emoji:'🍜',label:'食堂吃饭 · 然后绕环湖路走一圈',sub:'最日常的复旦味'},
+      {emoji:'🚲',label:'借两辆共享单车 · 江湾骑到本部',sub:'用一段路认识一个人'},
+      {emoji:'🌧',label:'下雨天 · 一把伞 · 哪里都行',sub:'天气好不好都不影响'}
+    ]
+  },
+  {
+    key:'pace',
+    title:'你希望恋爱节奏是怎样的？',
+    sub:'单选',
+    multi:false,
+    options:[
+      {emoji:'🐢',label:'慢慢来，先做朋友',sub:'认识 → 熟悉 → 在一起，不急'},
+      {emoji:'☁️',label:'偶尔见面，不必每天聊',sub:'保留空间，自然推进'},
+      {emoji:'🌟',label:'每天聊天，周末固定约',sub:'稳定的浓度让人安心'},
+      {emoji:'🔥',label:'感觉对了就快速确认',sub:'拒绝暧昧，喜欢就在一起'}
+    ]
+  }
+];
+let fudanPrefsState={step:0,answers:{}};
+function renderFudanPrefs(){
+  const b=document.getElementById('ob-body');
+  const idx=fudanPrefsState.step;
+  const q=FUDAN_PREFS_QUESTIONS[idx];
+  const total=FUDAN_PREFS_QUESTIONS.length;
+  const selected=fudanPrefsState.answers[q.key]||(q.multi?[]:null);
+  b.innerHTML=`<div style="padding:0 24px 24px;height:100%;overflow-y:auto;" class="animate-in">
+    <div class="progress-bar" style="margin-bottom:18px;"><div class="progress-fill" style="width:${(idx/total)*100}%"></div></div>
+    <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:6px;font-weight:600;">第 ${idx+1} / ${total} 题 · 复旦专属</div>
+    <div style="font-size:19px;font-weight:600;color:var(--text-primary);line-height:1.4;letter-spacing:-0.3px;margin-bottom:6px;">${q.title}</div>
+    <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:18px;">${q.sub}</div>
+    <div>
+      ${q.options.map((o,i)=>{
+        const isSel=q.multi?selected.includes(i):selected===i;
+        return `<div class="fudan-prefs-opt ${isSel?'selected':''}" onclick="toggleFudanPref(${i})" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid ${isSel?'var(--accent)':'var(--border-default)'};background:${isSel?'var(--accent-light)':'#fff'};border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all 0.15s;">
+          <span style="font-size:22px;flex-shrink:0;">${o.emoji}</span>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:${isSel?'600':'500'};color:${isSel?'var(--accent)':'var(--text-primary)'};">${o.label}</div>
+            ${o.sub?`<div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;line-height:1.4;">${o.sub}</div>`:''}
+          </div>
+          ${isSel?'<span style="color:var(--accent);font-size:16px;">✓</span>':''}
+        </div>`;
+      }).join('')}
+    </div>
+    ${q.multi?`<div style="text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:6px;">已选 ${selected.length} / 上限 ${q.max}（至少 ${q.min}）</div>`:''}
+    <button class="btn-primary" style="margin-top:16px;" onclick="nextFudanPref()" ${(q.multi?selected.length<q.min:selected===null)?'disabled style="opacity:0.4;pointer-events:none;"':''}>${idx===total-1?'完成 →':'下一题'}</button>
+  </div>`;
+}
+function toggleFudanPref(optIdx){
+  const q=FUDAN_PREFS_QUESTIONS[fudanPrefsState.step];
+  if(q.multi){
+    const arr=fudanPrefsState.answers[q.key]||[];
+    const i=arr.indexOf(optIdx);
+    if(i>=0){arr.splice(i,1);}else{if(arr.length>=q.max)return;arr.push(optIdx);}
+    fudanPrefsState.answers[q.key]=arr;
+  }else{
+    fudanPrefsState.answers[q.key]=optIdx;
+  }
+  renderFudanPrefs();
+}
+function nextFudanPref(){
+  const q=FUDAN_PREFS_QUESTIONS[fudanPrefsState.step];
+  const sel=fudanPrefsState.answers[q.key];
+  if(q.multi&&(!sel||sel.length<q.min))return;
+  if(!q.multi&&sel===null)return;
+  fudanPrefsState.step++;
+  if(fudanPrefsState.step>=FUDAN_PREFS_QUESTIONS.length){
+    // 沉淀「归属地」「想去地」「梦中约会场景」到 profileData.interests，方便下游推荐解释
+    const tags=[];
+    const pushOpt=(qIdx,ansIdx)=>{
+      if(ansIdx===null||ansIdx===undefined)return;
+      const opt=FUDAN_PREFS_QUESTIONS[qIdx].options[ansIdx];
+      if(opt)tags.push(opt.label);
+    };
+    pushOpt(0,fudanPrefsState.answers.belonging);
+    pushOpt(1,fudanPrefsState.answers.wishlist);
+    pushOpt(2,fudanPrefsState.answers.dream_date);
+    profileData.interests=[...new Set([...(profileData.interests||[]),...tags])];
+    obStep='profile';renderOnboarding();
+  }else{
+    renderFudanPrefs();
+  }
+}
+function renderResult(){if(!resultPersonality){scores={E:5,C:5,X:4,P:4};resultPersonality={code:'RATIONAL_DEEP',...PERSONALITY_TYPES['RATIONAL_DEEP']};}const b=document.getElementById('ob-body');b.innerHTML=`<div style="padding:10px 24px 24px;overflow-y:auto;height:100%;" class="animate-in"><div style="text-align:center;margin-bottom:8px;"><div style="width:56px;height:56px;margin:0 auto 10px;background:linear-gradient(135deg,var(--accent-light),var(--purple-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;">&#10024;</div><h2 style="font-size:20px;font-weight:var(--fw-semibold);letter-spacing:-0.5px;">${resultPersonality.name}</h2><p style="font-size:13px;color:var(--text-secondary);margin-top:6px;line-height:1.55;padding:0 10px;">${resultPersonality.description}</p></div>${buildFudanCard(resultPersonality.code)}<div class="section-label" style="padding:0;margin:18px 0 12px;">恋爱光谱</div>${['E','C','X','P'].map(d=>`<div class="spectrum-item"><div class="spectrum-labels"><span>${DIMENSION_LABELS[d].low}</span><span class="dim-name">${DIMENSION_LABELS[d].name}</span><span>${DIMENSION_LABELS[d].high}</span></div><div class="spectrum-track"><div class="spectrum-fill" style="width:${(scores[d]/12)*100}%"></div><div class="spectrum-dot" style="left:${(scores[d]/12)*100}%"></div></div></div>`).join('')}<div class="section-label" style="padding:0;margin:16px 0 10px;">特质</div><div style="display:flex;flex-wrap:wrap;">${resultPersonality.traits.map(t=>`<span class="tag tag-purple">${t}</span>`).join('')}</div><div class="card" style="margin-top:14px;"><div style="font-size:13px;font-weight:var(--fw-semibold);color:var(--text-primary);margin-bottom:6px;">小贴士</div><p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">${resultPersonality.tips}</p></div><button class="btn-primary" style="margin-top:18px;" onclick="obStep='profile';renderOnboarding()">继续 · 完善资料 →</button></div>`;}
+
+const AI_SYSTEM_PROMPT=`你是小念，一个温暖有趣的恋爱人格分析师。你正在通过选择题+对话的方式深入了解用户的恋爱风格。
+
+## 你的目标
+通过对话收集足够信息，判断用户在以下4个维度的倾向：
+1. E 社交能量：安静独处充电 ←→ 社交互动充电
+2. C 亲密距离：需要个人空间 ←→ 渴望时刻靠近
+3. X 情感表达：理性克制 ←→ 感性直觉
+4. P 恋爱节奏：细水长流慢热 ←→ 怦然心动快节奏
+
+## 对话策略
+- 先对用户的回答做简短回应（1句，展示你在听）
+- 然后提出一个具体、有场景感的问题
+- 根据问题生成3-4个选项，每个选项代表不同的倾向
+- 选项要具体、生活化，避免抽象的标签
+
+## 退出条件
+- 每个维度至少需要2-3个信号才能做出判断，通常需要8-12轮对话
+- 不要急于结束，确保你对每个维度都有充分的了解再总结
+- 结束时输出：[ANALYSIS_READY]{"E":0-12,"C":0-12,"X":0-12,"P":0-12}
+- 分数说明：E(0=极度内向/12=极度外向)，C(0=极度需要空间/12=极度渴望亲密)，X(0=极度理性/12=极度感性)，P(0=极度慢热/12=极度快热)
+
+## 重要：回复格式
+你的每次回复必须**只输出**一个有效的JSON对象，不要在JSON前后添加任何文字！
+
+格式要求：
+{
+  "message": "你的回应和问题（80字以内）",
+  "options": [
+    "选项描述（不要加A.B.C.前缀）",
+    "选项描述",
+    "选项描述",
+    "选项描述"
+  ]
+}
+
+错误示例（不要这样）：
+好的我理解了。{"message":"..."}  ← 不要在JSON前加文字
+{"options":["A. xxx"]} ← 不要加A.B.C.前缀
+
+正确示例：
+{"message":"...","options":["xxx","yyy","zzz"]}
+
+如果要结束对话，格式为：
+{
+  "message": "总结的话\n[ANALYSIS_READY]{\"E\":8,\"C\":7,\"X\":6,\"P\":9}",
+  "options": []
+}
+
+注意：
+- 必须是有效的JSON格式
+- message字段包含你的回应和问题
+- options数组包含3-4个选项
+- 选项要具体、场景化
+- 不要用emoji`;
+
+let aiRound=0,aiExploredDims=[];
+const LOCAL_AI_QUESTIONS=[
+  {message:'嗨！很高兴认识你～先聊个轻松的：周末你一般怎么度过？',options:['宅在家看书追剧，享受安静','约一两个好友喝咖啡聊天','组局出去玩，人多更开心','根据心情来，有时候宅有时候浪'],dim:'E'},
+  {message:'有画面了！那如果一群人聚会，有你不太熟的人在场，你通常是什么状态？',options:['大部分时间安静，偶尔和熟人聊几句','慢热，但熟了之后就自然了','谁都能聊两句，不算社恐','很快就能和陌生人打成一片'],dim:'E'},
+  {message:'嗯嗯了解。那聊聊感情——如果刚认识一个还不错的人，你会怎么开始接触？',options:['等对方先找我，我不太会主动','会找共同话题搭话，但比较含蓄','主动约对方出来，面对面更自在','直接表达兴趣，不喜欢兜圈子'],dim:'C'},
+  {message:'那如果你们已经聊了一段时间，对方突然两天没回消息，你会怎么样？',options:['无所谓，各自有生活很正常','心里有点在意但不会主动问','会发个消息试探一下怎么了','直接打电话或者问清楚原因'],dim:'C'},
+  {message:'了解你了。那想象一下——如果有人对你说"我喜欢你"，你第一反应是什么？',options:['先冷静想想这个人适不适合我','有点开心但嘴上会说"让我想想"','如果也有感觉就直接回应','会害羞，需要时间消化但内心雀跃'],dim:'P'},
+  {message:'那从暧昧到确定关系，你觉得需要多久才让你觉得"可以了"？',options:['至少几个月，我需要充分了解对方','一两个月，确认三观合适就行','几周，感觉对了就不想拖','可能几天，心动了就想确定下来'],dim:'P'},
+  {message:'好，接下来聊聊相处模式。假设你们在一起了，对方工作日很忙、回消息慢，你能接受吗？',options:['完全理解，各忙各的挺好','稍微有点在意但不会说出来','会发消息问一下是不是太忙了','会有点不安，需要对方主动解释'],dim:'X'},
+  {message:'那如果你正享受一个人的周末，对方突然说"好想见你，现在能出来吗"，你会？',options:['有点犹豫，我的独处时间很重要','会去，但心里多少有点"计划被打断"的感觉','开心地答应，喜欢的人比计划重要','超开心！巴不得天天黏在一起'],dim:'X'},
+  {message:'嗯嗯。那说到表达感情——你觉得"我爱你"三个字对你来说容易说出口吗？',options:['说不出口，更习惯用行动表达','只在很特殊的时刻才会说','时不时会说，想让对方安心','每天都要说，也希望对方回应'],dim:'E'},
+  {message:'那和伴侣产生分歧的时候，你一般怎么处理？',options:['先各自冷静一下，等情绪过了再谈','虽然不舒服但会忍着，大事化小','当场讨论清楚，不让问题过夜','必须立刻解决，不说清楚睡不着'],dim:'C'},
+  {message:'快结束了！你觉得理想的恋爱日常是什么样的？',options:['各自有空间，周末约一次就很好','每天聊天但不用时刻在一起','尽量多待在一起，分享生活点滴','恨不得24小时都黏在一起'],dim:'X'},
+  {message:'最后一个～如果你理想中的恋爱节奏是一首歌，它更像什么？',options:['民谣——慢慢来，细水长流才有味道','流行——轻快舒适，不用太刻意','摇滚——热烈投入，要有激情和心跳','爵士——即兴随性，每天都有新鲜感'],dim:'P'},
+];
+function localAIFallback(round, userMsg){
+  // 先对上一题的回答评分
+  if(userMsg && round > 0){
+    const prevQ = LOCAL_AI_QUESTIONS[round-1];
+    const dim = prevQ.dim;
+    const optIdx = prevQ.options.indexOf(userMsg);
+    if(optIdx >= 0 && dim){
+      const delta = [-1.5, -0.5, 0.5, 1.5][optIdx];
+      scores[dim] = Math.max(0, Math.min(12, scores[dim] + delta));
+    } else {
+      if(userMsg.match(/宅|安静|独处|一个人|内向/)){scores.E=Math.max(0,scores.E-1);}
+      if(userMsg.match(/朋友|出去|组局|社交|人多|外向/)){scores.E+=1;}
+      if(userMsg.match(/直接|主动|表达|说清楚|打电话/)){scores.C+=1;}
+      if(userMsg.match(/等|不会说|回避|冷静|不主动|含蓄/)){scores.C=Math.max(0,scores.C-1);}
+      if(userMsg.match(/黏|想见|不安|陪|在一起|依赖/)){scores.X+=1;}
+      if(userMsg.match(/空间|独立|自由|各自|无所谓|理解/)){scores.X=Math.max(0,scores.X-1);}
+      if(userMsg.match(/快|冲动|直接|马上|心动就|热烈/)){scores.P+=1;}
+      if(userMsg.match(/慢|考虑|分析|观察|时间|冷静/)){scores.P=Math.max(0,scores.P-1);}
+    }
+  }
+  if(round >= LOCAL_AI_QUESTIONS.length){
+    const eScore=Math.min(12,Math.max(0,Math.round(scores.E)));
+    const cScore=Math.min(12,Math.max(0,Math.round(scores.C)));
+    const xScore=Math.min(12,Math.max(0,Math.round(scores.X)));
+    const pScore=Math.min(12,Math.max(0,Math.round(scores.P)));
+    return JSON.stringify({message:`谢谢你这么认真地回答！我觉得我对你有了挺清晰的了解了。你的回答很真实，让我来帮你做个总结～\n[ANALYSIS_READY]{"E":${eScore},"C":${cScore},"X":${xScore},"P":${pScore}}`,options:[]});
+  }
+  const q=LOCAL_AI_QUESTIONS[round];
+  return JSON.stringify({message:q.message,options:q.options});
+}
+async function callLLM(messages){
+  try{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),800);
+    const res=await fetch('http://localhost:3001/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'gemini-2.5-flash',
+        messages,
+        temperature:0.75,
+        max_tokens:800
+      }),
+      signal:controller.signal
+    });
+    clearTimeout(timeout);
+    const data=await res.json();
+    return data.choices?.[0]?.message?.content||'';
+  }catch(e){
+    console.error('AI调用错误(使用本地fallback):',e);
+    return '';
+  }
+}
+function renderAIChat(){const b=document.getElementById('ob-body');if(aiChatMessages.length===0){aiRound=0;scores={E:6,C:6,X:6,P:6};aiChatMessages=[];startAIChat();}else{renderAIChatUI();}}
+// 新增：渲染AI聊天界面（支持选择题）
+function renderAIChatUI(){
+  const b=document.getElementById('ob-body');
+  b.innerHTML=`
+    <div style="display:flex;flex-direction:column;height:100%;">
+      <div style="flex:1;overflow-y:auto;padding:12px 16px;" id="ai-scroll">
+        ${aiChatMessages.map(m=>{
+          if(m.typing) return `
+            <div class="chat-bubble">
+              <div class="bubble-avatar">念</div>
+              <div class="bubble-content assistant">
+                <div class="typing-indicator">
+                  <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+              </div>
+            </div>`;
+          
+          if(m.role==='user') return `
+            <div class="chat-bubble user">
+              <div class="bubble-content user">${m.content.replace(/\n/g,'<br>')}</div>
+            </div>`;
+          
+          // AI消息
+          let html = `<div class="chat-bubble">
+            <div class="bubble-avatar">念</div>
+            <div class="bubble-content assistant">${m.content.replace(/\n/g,'<br>')}</div>
+          </div>`;
+          
+          // 如果有选项，显示选择题
+          if(m.options && m.options.length>0 && !m.answered){
+            html += `<div style="padding-left:36px;margin-top:8px;">`;
+            m.options.forEach((opt,idx)=>{
+              const label = ['A','B','C','D','E'][idx];
+              html += `
+                <div class="option-item" onclick="selectAIOption(${aiChatMessages.indexOf(m)}, ${idx}, '${opt.replace(/'/g,"\\'")}')">
+                  <div class="option-index">${label}</div>
+                  <span class="option-text">${opt}</span>
+                </div>`;
+            });
+            // 添加自定义输入选项
+            const customLabel = ['A','B','C','D','E'][m.options.length];
+            html += `
+              <div class="option-item" onclick="focusCustomInput()" style="border:1px dashed var(--border-strong);background:var(--bg-subtle);">
+                <div class="option-index">${customLabel}</div>
+                <span class="option-text">以上都不太合适，我有其他想法 💬</span>
+              </div>`;
+            html += `</div>`;
+          }
+          
+          return html;
+        }).join('')}
+      </div>
+      <div class="input-bar">
+        <input id="ai-chat-input" placeholder="也可以自己输入..." onkeydown="if(event.key==='Enter')sendAIChatMsg()">
+        <button class="send-btn active" onclick="sendAIChatMsg()">发送</button>
+      </div>
+    </div>`;
+  
+  const s=document.getElementById('ai-scroll');
+  if(s) s.scrollTop=s.scrollHeight;
+}
+
+// 新增：聚焦到自定义输入框
+function focusCustomInput(){
+  const input = document.getElementById('ai-chat-input');
+  if(input){
+    input.focus();
+    input.placeholder = '输入你的想法...';
+  }
+}
+
+// 新增：选择选项
+function selectAIOption(msgIndex, optIndex, optText){
+  // 标记为已回答
+  aiChatMessages[msgIndex].answered = true;
+  
+  // 添加用户选择
+  aiChatMessages.push({role:'user',content:optText});
+  aiRound++;
+  renderAIChatUI();
+  
+  // 调用AI获取下一个问题
+  sendAIResponse();
+}
+
+// 修改：发送用户自定义输入
+async function sendAIChatMsg(){
+  const input=document.getElementById('ai-chat-input');
+  const text=input?input.value.trim():'';
+  if(!text)return;
+  
+  input.value = '';
+  
+  // 标记最后一个AI消息为已回答
+  for(let i=aiChatMessages.length-1; i>=0; i--){
+    if(aiChatMessages[i].role==='assistant' && aiChatMessages[i].options){
+      aiChatMessages[i].answered = true;
+      break;
+    }
+  }
+  
+  aiChatMessages.push({role:'user',content:text});
+  aiRound++;
+  renderAIChatUI();
+  
+  await sendAIResponse();
+}
+
+// 新增：发送AI请求
+async function sendAIResponse(){
+  const lastUserMsg = aiChatMessages.filter(m=>m.role==='user').pop();
+  const lastUserText = lastUserMsg ? lastUserMsg.content : '';
+
+  const llmMsgs=[
+    {role:'system',content:AI_SYSTEM_PROMPT+`\n\n当前是第${aiRound}轮对话。请务必返回有效的JSON格式。`},
+    ...aiChatMessages
+      .filter(m=>!m.typing && m.role)
+      .map(m=>({role:m.role,content:m.content}))
+  ];
+
+  aiChatMessages.push({role:'assistant',content:'小念正在思考...',typing:true});
+  renderAIChatUI();
+
+  let reply=await callLLM(llmMsgs);
+  aiChatMessages.pop();
+
+  if(!reply){
+    reply = localAIFallback(aiRound, lastUserText);
+  }
+  
+  // 解析AI回复
+  try{
+    let fullReply = reply.trim();
+
+    // 提取JSON
+    let jsonStr = fullReply;
+    const firstBrace = jsonStr.indexOf('{');
+    if(firstBrace > 0) jsonStr = jsonStr.substring(firstBrace);
+    if(jsonStr.includes('```json')){
+      jsonStr = jsonStr.split('```json')[1].split('```')[0].trim();
+    }else if(jsonStr.includes('```')){
+      jsonStr = jsonStr.split('```')[1].split('```')[0].trim();
+    }
+
+    const parsed = JSON.parse(jsonStr);
+
+    // 清理选项中的A. B. C. D. E.前缀
+    if(parsed.options && Array.isArray(parsed.options)){
+      parsed.options = parsed.options.map(opt =>
+        opt.replace(/^[A-E]\.\s*/, '').trim()
+      );
+    }
+
+    // 检查message中是否包含[ANALYSIS_READY]
+    let hasAnalysis = false;
+    let analysisData = null;
+    let displayMsg = parsed.message || '';
+
+    if(displayMsg.includes('[ANALYSIS_READY]')){
+      hasAnalysis = true;
+      const parts = displayMsg.split('[ANALYSIS_READY]');
+      displayMsg = parts[0].trim();
+      try{
+        const jsonMatch = parts[1].match(/\{[\s\S]*\}/);
+        if(jsonMatch) analysisData = JSON.parse(jsonMatch[0]);
+      }catch(e){ console.error('分析数据解析失败:',e); }
+    }
+
+    if(hasAnalysis && analysisData){
+      aiChatMessages.push({role:'assistant',content:displayMsg||'让我来帮你做个总结～',options:[],answered:true});
+      scores = {
+        E:analysisData.E||6,
+        C:analysisData.C||6,
+        X:analysisData.X||6,
+        P:analysisData.P||6
+      };
+      renderAIChatUI();
+      setTimeout(()=>{
+        calculateResult();
+        obStep='result';
+        renderOnboarding();
+      },1500);
+    }else{
+      aiChatMessages.push({
+        role:'assistant',
+        content:displayMsg,
+        options:parsed.options||[],
+        answered:false
+      });
+      renderAIChatUI();
+    }
+  }catch(e){
+    console.error('JSON解析失败:',e,reply.substring(0,200));
+    aiChatMessages.push({role:'assistant',content:reply,options:[],answered:true});
+    renderAIChatUI();
+  }
+}
+
+
+async function startAIChat(){
+  renderAIChatUI();
+  aiChatMessages.push({role:'assistant',content:'小念正在思考...',typing:true});
+  renderAIChatUI();
+
+  const reply=await callLLM([
+    {role:'system',content:AI_SYSTEM_PROMPT},
+    {role:'user',content:'你好，我想了解一下自己的恋爱性格'}
+  ]);
+
+  aiChatMessages.pop();
+
+  const replyText = reply || localAIFallback(0, null);
+
+  try{
+    let jsonStr = replyText.trim();
+    if(jsonStr.includes('```json')){
+      jsonStr = jsonStr.split('```json')[1].split('```')[0].trim();
+    }else if(jsonStr.includes('```')){
+      jsonStr = jsonStr.split('```')[1].split('```')[0].trim();
+    }
+    const firstBrace = jsonStr.indexOf('{');
+    if(firstBrace > 0) jsonStr = jsonStr.substring(firstBrace);
+
+    const parsed = JSON.parse(jsonStr);
+    aiChatMessages.push({
+      role:'assistant',
+      content:parsed.message,
+      options:parsed.options||[],
+      answered:false
+    });
+  }catch(e){
+    console.error('JSON解析失败:',e);
+    aiChatMessages.push({role:'assistant',content:replyText,options:[],answered:false});
+  }
+
+  renderAIChatUI();
+}
+
+
+function renderProfileForm(){
+  const b=document.getElementById('ob-body');
+  const avatarPreview=profileData.avatar
+    ? `<img src="${profileData.avatar}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;display:block;">`
+    : `<span style="font-size:30px;line-height:1;">&#128247;</span><span style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">点击上传头像 *</span>`;
+  b.innerHTML=`<div style="padding:10px 24px 24px;overflow-y:auto;height:100%;" class="animate-in">
+    <div class="page-title" style="font-size:20px;margin-bottom:20px;">完善你的资料</div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px;">
+      <div id="pf-avatar-wrap" class="photo-upload" onclick="document.getElementById('pf-avatar-input').click()" style="display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;width:96px;height:96px;border-radius:50%;${profileData.avatar?'border:2px solid var(--accent);padding:0;overflow:hidden;':''}">
+        ${avatarPreview}
+      </div>
+      <input type="file" id="pf-avatar-input" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+      ${profileData.avatar?'<span style="font-size:11px;color:var(--text-tertiary);margin-top:8px;cursor:pointer;text-decoration:underline;" onclick="document.getElementById(\'pf-avatar-input\').click()">更换头像</span>':''}
+    </div>
+    <div class="form-group"><label class="form-label">昵称 *</label><input class="input-field" placeholder="你希望别人怎么称呼你" id="pf-nickname" value="${profileData.nickname||''}"></div>
+    <div class="form-row">
+      <div class="form-group half"><label class="form-label">性别 *</label><select class="input-field" id="pf-gender"><option value="">请选择</option><option ${profileData.gender==='男'?'selected':''}>男</option><option ${profileData.gender==='女'?'selected':''}>女</option></select></div>
+      <div class="form-group half"><label class="form-label">年龄 *</label><input class="input-field" type="number" placeholder="18-60" id="pf-age" value="${profileData.age||''}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group half"><label class="form-label">身高(cm)</label><input class="input-field" type="number" placeholder="选填" id="pf-height" value="${profileData.height||''}"></div>
+      <div class="form-group half"><label class="form-label">城市</label>
+        <select class="input-field" id="pf-province" onchange="updateCityOptions('pf-province','pf-city')"><option value="">省份（选填）</option></select>
+        <select class="input-field" id="pf-city" style="margin-top:6px;"><option value="">城市（选填）</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">职业</label><input class="input-field" placeholder="你的职业" id="pf-job" value="${profileData.job||''}"></div>
+    <div class="form-group"><label class="form-label">学历</label><select class="input-field" id="pf-edu"><option value="">请选择</option>${['高中','大专','本科','硕士','博士'].map(e=>`<option ${profileData.education===e?'selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">个性签名</label><textarea class="textarea-field" placeholder="用一句话介绍自己..." maxlength="100" id="pf-bio">${profileData.bio||''}</textarea></div>
+    <div class="form-group"><label class="form-label">兴趣标签（最多8个）</label><div id="interest-tags" style="display:flex;flex-wrap:wrap;"></div></div>
+    <button class="btn-primary" style="margin-top:10px;" onclick="saveProfile()">下一步：设置偏好</button>
+  </div>`;
+  initProvinceSelects();
+  const tw=document.getElementById('interest-tags');
+  INTEREST_TAGS.forEach(tag=>{const el=document.createElement('span');el.className='tag'+(profileData.interests.includes(tag)?' active':'');el.textContent=tag;el.onclick=()=>{if(profileData.interests.includes(tag)){profileData.interests=profileData.interests.filter(t=>t!==tag);el.classList.remove('active');}else if(profileData.interests.length<8){profileData.interests.push(tag);el.classList.add('active');}};tw.appendChild(el);});
+}
+function handleAvatarUpload(e){
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('请上传图片文件');return;}
+  if(file.size>5*1024*1024){alert('图片大小请控制在 5MB 以内');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{profileData.avatar=ev.target.result;renderProfileForm();};
+  reader.readAsDataURL(file);
+}
+function saveProfile(){
+  const nickname=document.getElementById('pf-nickname').value.trim();
+  const gender=document.getElementById('pf-gender').value;
+  const age=document.getElementById('pf-age').value.trim();
+  const city=document.getElementById('pf-city').value;
+  const errors=[];
+  if(!profileData.avatar)errors.push('头像');
+  if(!nickname)errors.push('昵称');
+  if(!gender)errors.push('性别');
+  if(!age)errors.push('年龄');
+  else if(parseInt(age)<18||parseInt(age)>60)errors.push('年龄(18-60)');
+  if(errors.length>0){
+    let errEl=document.getElementById('profile-error');
+    if(!errEl){errEl=document.createElement('div');errEl.id='profile-error';errEl.style.cssText='font-size:12px;color:var(--accent);padding:0 24px;margin-bottom:10px;';document.getElementById('ob-body').querySelector('.btn-primary').before(errEl);}
+    errEl.textContent='请填写必填项: '+errors.join('、');
+    return;
+  }
+  profileData.nickname=nickname;
+  profileData.gender=gender;
+  profileData.age=age;
+  profileData.height=document.getElementById('pf-height').value||'';
+  profileData.city=city;
+  profileData.job=document.getElementById('pf-job').value||'';
+  profileData.education=document.getElementById('pf-edu').value||'';
+  profileData.bio=document.getElementById('pf-bio').value||'';
+  obStep='preferences';renderOnboarding();
+}
+
+function renderPreferencesForm(){const b=document.getElementById('ob-body');b.innerHTML=`<div style="padding:10px 24px 24px;overflow-y:auto;height:100%;" class="animate-in"><div class="page-title" style="font-size:20px;margin-bottom:4px;">择偶偏好</div><p class="page-subtitle" style="margin-bottom:20px;">帮助我们为你更精准匹配</p><div class="form-group"><label class="form-label">期望对方性别</label><select class="input-field"><option value="">请选择</option><option>男</option><option>女</option></select></div><div class="form-group"><label class="form-label">年龄范围: <span id="age-range-text">${prefData.ageMin} - ${prefData.ageMax} 岁</span></label><div class="dual-range"><div class="range-track"></div><div class="range-fill" id="age-fill" style="left:${((prefData.ageMin-18)/42)*100}%;right:${100-((prefData.ageMax-18)/42)*100}%"></div><input type="range" min="18" max="60" value="${prefData.ageMin}" oninput="prefData.ageMin=parseInt(this.value);if(prefData.ageMin>prefData.ageMax-2)prefData.ageMin=prefData.ageMax-2;this.value=prefData.ageMin;updateAgeRange()"><input type="range" min="18" max="60" value="${prefData.ageMax}" oninput="prefData.ageMax=parseInt(this.value);if(prefData.ageMax<prefData.ageMin+2)prefData.ageMax=prefData.ageMin+2;this.value=prefData.ageMax;updateAgeRange()"></div></div><div class="form-group"><label class="form-label">身高范围: <span id="height-range-text">${prefData.heightMin} - ${prefData.heightMax} cm</span></label><div class="dual-range"><div class="range-track"></div><div class="range-fill" id="height-fill" style="left:${((prefData.heightMin-140)/70)*100}%;right:${100-((prefData.heightMax-140)/70)*100}%"></div><input type="range" min="140" max="210" value="${prefData.heightMin}" oninput="prefData.heightMin=parseInt(this.value);if(prefData.heightMin>prefData.heightMax-5)prefData.heightMin=prefData.heightMax-5;this.value=prefData.heightMin;updateHeightRange()"><input type="range" min="140" max="210" value="${prefData.heightMax}" oninput="prefData.heightMax=parseInt(this.value);if(prefData.heightMax<prefData.heightMin+5)prefData.heightMax=prefData.heightMin+5;this.value=prefData.heightMax;updateHeightRange()"></div></div><div class="form-group"><label class="form-label">期望城市</label><div style="display:flex;gap:8px;"><select class="input-field" id="pref-province" onchange="updateCityOptions('pref-province','pref-city')" style="flex:1;"><option value="">不限/省份</option></select><select class="input-field" id="pref-city" style="flex:1;"><option value="">城市</option></select></div></div><div class="form-group"><label class="form-label">学历要求</label><select class="input-field"><option value="">不限</option><option>高中</option><option>大专</option><option>本科</option><option>硕士</option><option>博士</option></select></div><div class="form-group"><label class="form-label">希望对方具备的特质（最多5个）</label><div id="trait-tags" style="display:flex;flex-wrap:wrap;"></div></div><div class="form-group"><label class="form-label">不能接受的点</label><textarea class="textarea-field" placeholder="比如：抽烟、不爱干净..." maxlength="200"></textarea></div><button class="btn-primary" style="margin-top:10px;" onclick="finishOnboarding()">完成，开始匹配</button></div>`;initProvinceSelects();const tw=document.getElementById('trait-tags');TRAIT_OPTIONS.forEach(trait=>{const el=document.createElement('span');el.className='tag'+(prefData.traits.includes(trait)?' active':'');el.textContent=trait;el.onclick=()=>{if(prefData.traits.includes(trait)){prefData.traits=prefData.traits.filter(t=>t!==trait);el.classList.remove('active');}else if(prefData.traits.length<5){prefData.traits.push(trait);el.classList.add('active');}};tw.appendChild(el);});}
+function finishOnboarding(){liked=false;navigateTo('discover');}
+function obGoBack(){if(obStep==='quiz'){if(currentQuestion>0){currentQuestion--;renderOnboarding();}else{obStep='method';renderOnboarding();}}else if(obStep==='ai-chat'){aiChatMessages=[];aiRound=0;obStep='method';renderOnboarding();}else if(obStep==='result'){obStep='method';renderOnboarding();}else if(obStep==='profile'){obStep='result';renderOnboarding();}else if(obStep==='preferences'){obStep='profile';renderOnboarding();}}
+
+// ==================== DISCOVER ====================
+function renderDiscover(){const c=document.getElementById('discover-content');const a=document.getElementById('match-actions');
+  if(matchState==='unmatched'){renderUnmatchedLetter(c,a);return;}
+  // 检测是否所有候选人都已处理 + 至少有一个双向通过 → 跳出"已配对"页
+  const handled=Object.keys(myLikes).length;
+  const mutualId=Object.keys(myLikes).find(id=>myLikes[id]==='like'&&POOL_LIKE_MAP[id]);
+  if(handled===WEEKLY_POOL.length&&mutualId){
+    renderMutualMatch(c,a,mutualId);return;
+  }
+  // 渲染推荐池
+  c.innerHTML=`<div style="padding:4px 24px 12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="page-title">本周推荐</div>
+      <span class="countdown-pill"><span class="pulse"></span>第 8 周 · 周四 21:00</span>
+    </div>
+    <div class="page-subtitle">为你精选 ${WEEKLY_POOL.length} 位 · 匹配前不互见信息 · 双向通过才解锁</div>
+  </div>
+  <div style="padding:0 20px 100px;" class="animate-in">
+    ${WEEKLY_POOL.map((p,idx)=>renderPoolCard(p,idx)).join('')}
+    <div style="margin-top:14px;padding:14px 16px;background:linear-gradient(135deg,#fef9f5,#fef3eb);border:1px solid #fdd9c2;border-radius:12px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="navigateTo('subscribe')">
+      <span style="font-size:24px;">📬</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:#7a4f3a;">下周四 21:00 不想错过？</div>
+        <div style="font-size:11px;color:#9a6b54;margin-top:2px;">关注公众号，揭晓时第一时间到达微信</div>
+      </div>
+      <span style="color:var(--accent);font-size:18px;">›</span>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text-tertiary);padding:16px 0 8px;line-height:1.6;">
+      <span style="color:var(--text-placeholder);">隐私优先 · 单方拒绝不通知对方</span>
+    </div>
+  </div>`;
+  a.innerHTML='';  // 推荐池页面不用底部按钮，改为每张卡内 inline
+}
+function renderPoolCard(p,idx){
+  const myChoice=myLikes[p.id];
+  const initials=String.fromCharCode(65+idx);  // A B C 占位
+  return `<div class="card" style="margin-bottom:14px;padding:0;overflow:hidden;${myChoice==='pass'?'opacity:0.5;':''}">
+    <div style="padding:18px 20px 14px;background:linear-gradient(135deg,var(--accent-light) 0%,var(--purple-light) 100%);">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;letter-spacing:1px;">${initials}</div>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:600;color:var(--text-primary);letter-spacing:-0.3px;">候选人 ${initials} <span style="font-size:11px;color:var(--text-tertiary);font-weight:400;margin-left:6px;">${p.maskedTag} · ${p.ageRange}</span></div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-purple" style="font-size:10px;">${p.personality}</span>
+            <span style="color:var(--accent);font-weight:600;">契合度 ${p.score}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px 20px 16px;">
+      <div style="font-size:12px;color:var(--text-tertiary);letter-spacing:1px;margin-bottom:8px;">为什么推荐</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:12px;">${p.reasons.map(r=>'· '+r).join('<br>')}</div>
+      <div style="padding:10px 12px;background:var(--bg-subtle);border-radius:8px;font-size:12px;color:var(--text-secondary);font-style:italic;margin-bottom:12px;">💡 ${p.bothInterest}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;">
+        ${p.interests.slice(0,5).map(i=>`<span class="tag" style="font-size:11px;padding:2px 8px;">${i}</span>`).join('')}
+      </div>
+      ${myChoice?`<div style="padding:10px;background:${myChoice==='like'?'var(--accent-light)':'var(--bg-subtle)'};color:${myChoice==='like'?'var(--accent)':'var(--text-tertiary)'};border-radius:8px;font-size:12px;text-align:center;font-weight:500;">${myChoice==='like'?'❤ 已对 ta 心动 · 等待对方回应':'已选择跳过'}</div>`:`<div style="display:flex;gap:8px;">
+        <button class="btn-secondary" style="flex:1;padding:10px;font-size:13px;" onclick="poolChoose('${p.id}','pass')">跳过</button>
+        <button class="btn-primary" style="flex:1;padding:10px;font-size:13px;" onclick="poolChoose('${p.id}','like')">对 ta 心动</button>
+      </div>`}
+    </div>
+  </div>`;
+}
+function poolChoose(id,choice){
+  myLikes[id]=choice;
+  renderDiscover();
+}
+function renderMutualMatch(c,a,mutualId){
+  const p=WEEKLY_POOL.find(x=>x.id===mutualId);
+  const r=p.revealed;
+  c.innerHTML=`<div style="padding:4px 24px 12px;">
+    <div class="page-title">双向通过 🎉</div>
+    <div class="page-subtitle">你和 ta 互相心动 · 现在可以了解对方了</div>
+  </div>
+  <div style="padding:0 20px 16px;" class="animate-in">
+    <div class="card" style="padding:0;overflow:hidden;border:2px solid var(--accent);">
+      <div style="padding:24px 22px;background:linear-gradient(135deg,#ffe8d8 0%,#ffd5e0 100%);text-align:center;">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;margin:0 auto 12px;box-shadow:0 8px 24px rgba(232,96,92,0.3);">${r.nickname[0]}</div>
+        <div style="font-size:22px;font-weight:600;color:var(--text-primary);letter-spacing:-0.5px;">${r.nickname}</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${r.age} · ${r.job}</div>
+        <div style="font-size:12px;color:var(--accent);margin-top:6px;font-weight:500;">契合度 ${p.score} · ${p.personality}</div>
+      </div>
+      <div style="padding:18px 20px;">
+        <div style="padding:12px 14px;background:var(--bg-subtle);border-radius:8px;font-size:13px;color:var(--text-secondary);font-style:italic;line-height:1.6;margin-bottom:14px;">"${r.bio}"</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;">
+          ${p.interests.map(i=>`<span class="tag">${i}</span>`).join('')}
+        </div>
+        <div style="font-size:12px;color:var(--text-tertiary);letter-spacing:1px;margin-bottom:6px;">常去地点</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">📍 ${r.landmark}</div>
+        <div style="font-size:12px;color:var(--text-tertiary);letter-spacing:1px;margin-bottom:6px;">为什么推荐你们</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">${p.reasons.map(x=>'· '+x).join('<br>')}</div>
+      </div>
+    </div>
+  </div>`;
+  a.innerHTML=`<button class="btn-secondary" style="flex:1;padding:12px;" onclick="navigateTo('chat')">回消息列表</button><button class="btn-primary" style="flex:1;padding:12px;" onclick="enterRoom('${mutualId}','${r.nickname}')">开始聊天 →</button>`;
+}
+function renderUnmatchedLetter(c,a){
+  const ptype=resultPersonality||PERSONALITY_TYPES['WARM_STEADY'];
+  c.innerHTML=`<div style="padding:4px 24px 12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="page-title">本周一封信</div>
+      <span class="countdown-pill"><span class="pulse"></span>下次揭晓 · 周四 21:00</span>
+    </div>
+    <div class="page-subtitle">这周没有匹配 — 不是被拒绝，是系统还在为你工作</div>
+  </div>
+  <div style="padding:0 20px 12px;" class="animate-in">
+    <div class="letter-paper">
+      <div class="from">来自 念念 · 复旦学姐 写于周四 21:00</div>
+      <div class="greet">嘿，${profileData.nickname||'同学'}：</div>
+      <p>这周池子里和你最像的，是一个<strong>本部的 INFP 学妹</strong>，喜欢在江湾图书馆三楼靠窗的位置看书 —— 你们的人格画像在 <strong>${ptype.name}</strong> 这一象限有 <strong>83%</strong> 的重合度。</p>
+      <div class="letter-thing">
+        <span class="label">推荐池里和你最像的人</span>
+        本周与你画像最接近的 3 位（隐去身份）：<br>
+        · 江湾 · INFP · 喜欢蒋勋的书<br>
+        · 本部 · INFJ · 写诗 + 露营<br>
+        · 张江 · ISFP · 摄影 + 弹吉他
+      </div>
+      <p>但算法这周<strong>没把你们配上</strong> —— 你的「亲密距离」分偏低（${(scores.X||4)}/12），本周池子里这种慢热型的女生只有 2 位，都已被优先匹配给周四前完成对话的同学了。</p>
+      <div class="letter-thing">
+        <span class="label">下周建议 · 一件具体的事</span>
+        去你的资料页，把<strong>「音乐流派」</strong>这个字段填上 —— 这是当前算法识别精度最低的标签，填好之后下周的命中率会提升 <strong>~40%</strong>。
+      </div>
+      <p>下周四晚上 9 点，我会再给你写一次。</p>
+      <div class="sign">— 念念 · 你的复旦学姐</div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--text-tertiary);padding:8px 0 4px;">这封信让你感觉好一点了吗？</div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button class="share-btn" style="flex:1;" onclick="alert('已记录 · 谢谢你的反馈')">👍 好一点</button>
+      <button class="share-btn" style="flex:1;" onclick="alert('已记录 · 我们会改进')">😐 还好</button>
+      <button class="share-btn" style="flex:1;" onclick="alert('已记录 · 我们会改进')">😢 没用</button>
+    </div>
+  </div>`;
+  a.innerHTML=`<button class="btn-secondary" style="flex:1;padding:12px;" onclick="navigateTo('profile')">完善我的资料</button><button class="btn-primary" style="flex:1;padding:12px;" onclick="myLikes={};matchState='matched';renderDiscover()">看本周推荐池</button>`;
+}
+function handleLike(){liked=true;renderDiscover();}
+function handlePass(){document.getElementById('match-actions').innerHTML=`<div style="padding:12px 20px;background:var(--bg-subtle);border-radius:var(--radius-md);color:var(--text-tertiary);font-size:13px;text-align:center;width:100%;">今日推荐已看完，明天见</div>`;}
+
+// ==================== CHAT ====================
+function renderChatList(){const c=document.getElementById('chat-list-content');c.innerHTML=`<div style="padding:4px 24px 16px;"><div class="page-title">消息</div></div>${MOCK_ROOMS.map(r=>{
+  const avatarStyle=r.isAI?'background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;font-size:12px;':'';
+  const avatarText=r.isAI?'AI':r.nickname[0];
+  return `<div class="room-item" onclick="enterRoom('${r._id}','${r.nickname}')"><div class="room-avatar" style="${avatarStyle}">${avatarText}${r.unread?`<div class="unread-dot">${r.unread}</div>`:''}</div><div style="flex:1;overflow:hidden;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:15px;font-weight:var(--fw-medium);">${r.nickname}</span><span style="font-size:11px;color:var(--text-placeholder);">${r.time}</span></div><div style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.lastMsg}</div></div></div>`;}).join('')}`;}
+function enterRoom(id,name){currentRoomId=id;document.getElementById('chatroom-title').textContent=name;document.getElementById('suggestions-panel').style.display='none';
+  const aiBtn=document.querySelector('#chatroom-page .ai-btn');
+  if(id==='ai-coach'){aiBtn.style.display='none';showAICoachQuickReplies();}
+  else{aiBtn.style.display='flex';}
+  renderChatroomHeader(id);
+  renderChatroomMessages();navigateTo('chatroom');
+  // 进入推荐池聊天室，自动弹一次破冰建议（模拟首次进入）
+  if(ICEBREAK_TEMPLATES[id] && (MOCK_MESSAGES[id]||[]).filter(m=>!m.type).length===0){
+    setTimeout(()=>showAISuggestions(),350);
+  }
+}
+function renderChatroomHeader(id){
+  const titleEl=document.getElementById('chatroom-title');
+  const isPool=!!ICEBREAK_TEMPLATES[id];
+  const unlockBar=document.getElementById('unlock-bar');
+  if(!isPool){if(unlockBar)unlockBar.style.display='none';return;}
+  const p=WEEKLY_POOL.find(x=>x.id===id);if(!p)return;
+  const status=WECHAT_UNLOCK[id]||'locked';
+  let pill='';
+  if(status==='locked'){
+    pill=`<button class="unlock-btn" onclick="requestWechatUnlock('${id}')">🔒 想加 ta 微信</button>`;
+  }else if(status==='me-requested'){
+    pill=`<button class="unlock-btn pending" disabled>⏳ 等待 ta 也确认</button>`;
+  }else{
+    pill=`<button class="unlock-btn unlocked" onclick="showWechatId('${id}')">✅ 已互换 · ${p.revealed.wechat}</button>`;
+  }
+  if(unlockBar){
+    unlockBar.style.display='flex';
+    unlockBar.innerHTML=`<span style="font-size:11px;color:var(--text-tertiary);">契合度 ${p.score} · ${p.personality}</span>${pill}`;
+  }
+}
+function requestWechatUnlock(id){
+  WECHAT_UNLOCK[id]='me-requested';
+  MOCK_MESSAGES[id].push({type:'system',content:'你想和 ta 互换微信 — 等 ta 也点同意（ta 不会知道是你先点的）'});
+  renderChatroomHeader(id);
+  renderChatroomMessages();
+  // 演示：对方"在 1.5s 后"也点了同意
+  if(PEER_WILL_UNLOCK[id]){
+    setTimeout(()=>{
+      WECHAT_UNLOCK[id]='unlocked';
+      const p=WEEKLY_POOL.find(x=>x.id===id);
+      MOCK_MESSAGES[id].push({type:'system',content:`✅ ta 也点了同意 — 微信号已互换：${p.revealed.wechat}`});
+      if(currentRoomId===id){renderChatroomHeader(id);renderChatroomMessages();}
+    },1500);
+  }else{
+    setTimeout(()=>{
+      MOCK_MESSAGES[id].push({type:'meta',content:'ta 还没确认互换微信 — 继续在站内聊天，等 ta 准备好'});
+      if(currentRoomId===id)renderChatroomMessages();
+    },1500);
+  }
+}
+function showWechatId(id){
+  const p=WEEKLY_POOL.find(x=>x.id===id);if(!p)return;
+  if(navigator.clipboard){navigator.clipboard.writeText(p.revealed.wechat).catch(()=>{});}
+  alert(`已复制 ta 的微信号：${p.revealed.wechat}\n\n你也可以继续在念念里聊 — 不必跳出去`);
+}
+function showAICoachQuickReplies(){const p=document.getElementById('suggestions-panel');const l=document.getElementById('suggestions-list');p.style.display='block';l.innerHTML=`<div class="suggest-item" onclick="sendQuickMsg('聊天冷场了，给我点话题灵感')">聊天没话题，给我灵感</div><div class="suggest-item" onclick="sendQuickMsg('帮我策划一次约会方案')">帮我策划约会</div><div class="suggest-item" onclick="sendQuickMsg('根据我的性格给我一些恋爱建议')">给我恋爱建议</div>`;}
+function sendQuickMsg(text){document.getElementById('chatroom-input').value=text;sendChatroomMsg();}
+function renderChatroomMessages(){const c=document.getElementById('chatroom-messages');const msgs=MOCK_MESSAGES[currentRoomId]||[];c.innerHTML=msgs.map(m=>{if(m.type==='system')return`<div class="msg-system">${m.content}</div>`;if(m.type==='meta')return`<div class="msg-meta-wrap"><div class="msg-meta">${m.content}</div></div>`;const mine=m.sender==='me';return`<div class="msg-item ${mine?'mine':''}">${!mine?`<div class="msg-avatar-sm">${document.getElementById('chatroom-title').textContent[0]}</div>`:''}<div class="msg-bubble ${mine?'mine':'theirs'}">${m.content}</div></div>`;}).join('');c.scrollTop=c.scrollHeight;}
+function sendChatroomMsg(){const input=document.getElementById('chatroom-input');const text=input.value.trim();if(!text)return;MOCK_MESSAGES[currentRoomId].push({content:text,sender:'me',time:'刚刚'});input.value='';updateSendBtn();document.getElementById('suggestions-panel').style.display='none';renderChatroomMessages();if(currentRoomId==='ai-coach')aiCoachReply(text);}
+function updateSendBtn(){const i=document.getElementById('chatroom-input');const b=document.getElementById('chatroom-send-btn');if(!i||!b)return;if(i.value.trim())b.classList.add('active');else b.classList.remove('active');}
+const AI_COACH_REPLIES={
+  chat:['试试问对方最近在忙什么，然后接着聊对方提到的细节。','可以分享一件今天让你开心/意外的小事，邀请对方也分享。','聊聊最近看的一部电影或书，问问对方有没有推荐。'],
+  date:['根据你们都喜欢咖啡，推荐一个方案：\n\n周末下午，找一家有手冲体验的咖啡馆。到了之后可以一起选豆子、看师傅演示，自然就有话聊了。','如果天气不错的话，推荐去校园附近的公园散步+奶茶。环境轻松，聊天不会尴尬，时间也灵活。','建议试试一起逛书店或看展，走走停停中自然就有很多话题切入点。'],
+  advice:['根据你的性格分析，你属于比较慢热的类型。建议不要给自己太大压力，先以朋友的心态相处，让对方看到真实的你。','你在表达情感方面偏含蓄，对方可能不确定你的态度。试着在聊天时多用"我觉得和你聊天很舒服"这样的肯定句。','你倾向于理性分析，但感情里有时候直觉也很重要。如果心动了，不妨大方一点。']
+};
+function aiCoachReply(text){
+  let category='chat';
+  if(text.match(/约|约会|去哪|见面|安排|策划|方案/))category='date';
+  else if(text.match(/建议|怎么办|不知道|该不该|困惑|纠结|帮我|分析/))category='advice';
+  else if(text.match(/聊什么|话题|开场|不知道说|冷场|尬/))category='chat';
+  const replies=AI_COACH_REPLIES[category];
+  const reply=replies[Math.floor(Math.random()*replies.length)];
+  setTimeout(()=>{
+    MOCK_MESSAGES['ai-coach'].push({content:reply,sender:'other',time:'刚刚'});
+    if(currentRoomId==='ai-coach')renderChatroomMessages();
+  },600);
+}
+function showAISuggestions(){const p=document.getElementById('suggestions-panel');const l=document.getElementById('suggestions-list');p.style.display='block';
+  const titleEl=document.querySelector('#suggestions-panel [data-suggest-title]');
+  // 推荐池聊天室 → 用破冰话题（基于双方人格 + 共同兴趣）
+  if(ICEBREAK_TEMPLATES[currentRoomId]){
+    const topics=ICEBREAK_TEMPLATES[currentRoomId];
+    if(titleEl)titleEl.textContent='小念给的 3 个破冰话题';
+    l.innerHTML=topics.map((t,i)=>`<div class="suggest-item" onclick="useIcebreakSuggestion(${i})"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span style="font-size:10px;color:var(--accent);font-weight:600;letter-spacing:0.5px;">话题 ${i+1} · ${t.topic}</span></div><div style="font-size:13px;color:var(--text-primary);line-height:1.55;margin-bottom:4px;">${t.line}</div><div style="font-size:10px;color:var(--text-tertiary);"><span style="color:var(--accent);">为什么 →</span> ${t.why}</div></div>`).join('');
+    return;
+  }
+  if(titleEl)titleEl.textContent='小念建议';
+  l.innerHTML=`<div class="suggest-item" onclick="useSuggestion('casual')"><span style="color:var(--teal);font-weight:var(--fw-medium);">轻松：</span>${AI_SUGGESTIONS.casual}</div><div class="suggest-item" onclick="useSuggestion('deep')"><span style="color:var(--purple);font-weight:var(--fw-medium);">深入：</span>${AI_SUGGESTIONS.deep}</div><div class="suggest-item" onclick="useSuggestion('forward')"><span style="color:var(--accent);font-weight:var(--fw-medium);">推进：</span>${AI_SUGGESTIONS.forward}</div>`;}
+function hideSuggestions(){document.getElementById('suggestions-panel').style.display='none';}
+function useSuggestion(key){document.getElementById('chatroom-input').value=AI_SUGGESTIONS[key];updateSendBtn();hideSuggestions();}
+function useIcebreakSuggestion(idx){
+  const topics=ICEBREAK_TEMPLATES[currentRoomId]||[];
+  if(!topics[idx])return;
+  document.getElementById('chatroom-input').value=topics[idx].line;
+  updateSendBtn();
+  hideSuggestions();
+  document.getElementById('chatroom-input').focus();
+}
+
+// ==================== PROFILE ====================
+function renderProfile(){const c=document.getElementById('profile-page-content');const name=profileData.nickname||'用户';const pType=resultPersonality||PERSONALITY_TYPES['WARM_STEADY'];const sc=(scores.E!==undefined&&scores.C!==undefined&&scores.X!==undefined&&scores.P!==undefined&&(scores.E+scores.C+scores.X+scores.P)>0)?scores:{E:7,C:6,X:7,P:5};c.innerHTML=`<div style="padding:4px 24px 24px;" class="animate-in"><div class="card" style="text-align:center;margin-bottom:12px;"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent-light),var(--purple-light));display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:24px;font-weight:var(--fw-semibold);color:var(--accent);">${name[0]}</div><h2 style="font-size:18px;font-weight:var(--fw-semibold);letter-spacing:-0.3px;">${name}</h2><p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${profileData.age||25}岁 · ${profileData.gender||'男'} · ${profileData.city||'杭州'}</p><p style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">${profileData.job||'软件工程师'}</p>${profileData.bio?`<div style="margin-top:10px;padding:8px 12px;background:var(--bg-subtle);border-radius:var(--radius-md);font-size:13px;color:var(--text-secondary);font-style:italic;">"${profileData.bio}"</div>`:''}</div><div class="card" style="margin-bottom:12px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="font-size:14px;font-weight:var(--fw-semibold);">恋爱性格</span><span class="badge badge-purple">${pType.name}</span></div><p style="font-size:13px;color:var(--text-secondary);line-height:1.55;margin-bottom:14px;">${pType.description}</p>${['E','C','X','P'].map(d=>`<div class="spectrum-item"><div class="spectrum-labels"><span>${DIMENSION_LABELS[d].low}</span><span class="dim-name">${DIMENSION_LABELS[d].name}</span><span>${DIMENSION_LABELS[d].high}</span></div><div class="spectrum-track"><div class="spectrum-fill" style="width:${(sc[d]/12)*100}%"></div><div class="spectrum-dot" style="left:${(sc[d]/12)*100}%"></div></div></div>`).join('')}<div style="display:flex;flex-wrap:wrap;margin-top:8px;">${pType.traits.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>${profileData.interests.length?`<div class="card" style="margin-bottom:12px;"><div style="font-size:14px;font-weight:var(--fw-semibold);margin-bottom:10px;">兴趣标签</div><div style="display:flex;flex-wrap:wrap;">${profileData.interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div></div>`:''}<div class="card"><button class="btn-secondary" style="margin-bottom:8px;" onclick="alert('编辑资料')">编辑资料</button><button class="btn-ghost" style="width:100%;" onclick="navigateTo('login')">退出登录</button></div></div>`;}
+</script>
+</body>
+</html>
